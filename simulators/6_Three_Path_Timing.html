@@ -72,13 +72,82 @@ button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(15,23,42,.28
   .tapslot{flex:1 1 100%}
   button.btn,button.btn-sm{min-height:48px}
 }
-</style></head><body><div class="page">
-<div id="topbar"><a class="back" href="index.html">&larr; All Simulators</a><span id="hint">Arrow keys / knob switch paths or adjust outage length, F for full screen</span></div>
-<h1>Can Satellite Internet Replace GPS Time?</h1>
-<p class="sub">Storms did not slow Low-Earth Satellite Internet (LEO), yet even on a calm day it cannot meet the <b>5G Network Timing Limit (&plusmn;1.5 millionths of a second)</b>.</p>
-<div class="howto"><b>How to use:</b> 1. Tap any bar on the chart to inspect our 96.6-hour measurements &rarr; 2. Switch between <b>Log Scale</b> and <b>Linear Scale</b> to see the 2,800&times; gap &rarr; 3. Open Tab 2 to test backup clocks in a storm.</div>
 
-<div class="btns" style="margin-bottom:12px">
+.foldhead{display:contents}
+@media(max-width:820px){
+  .page{display:flex;flex-direction:column;padding:6px 8px 14px}
+  .foldhead{display:flex;align-items:center;gap:8px;order:0;margin:0 0 6px}
+  .foldhead #topbar{margin:0;flex:0 0 auto}
+  .foldhead h1{font-size:16.5px;margin:0;line-height:1.15;flex:1 1 auto}
+  #topbar a.back{min-height:36px;padding:4px 8px;font-size:13px;border-radius:8px}
+  [data-fold="primary"]{order:2;margin:0 0 6px}
+  [data-fold="visual"]{order:3;margin:0 0 8px}
+  [data-fold="later"]{order:5;margin-top:0}
+  .foot, details.src{order:6}
+  .card{padding:8px 9px;margin-bottom:6px;border-radius:10px}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+  .tapslot{flex:none;min-width:0}
+  .taplab{font-size:10px;letter-spacing:.02em;line-height:1.15}
+  button.btn,button.btn-sm{min-height:44px;padding:6px 8px;font-size:13.5px}
+  label{margin:4px 0 2px;font-size:13.5px}
+  input[type=range]{margin:6px 0}
+  select{min-height:40px;padding:6px 8px;font-size:14px}
+  .sub,.howto{margin:0 0 8px}
+  canvas,svg.diagram{margin:0}
+}
+
+@media(max-width:820px){
+  #pl, #dy, #presets, #md{grid-template-columns:1fr 1fr 1fr}
+  #pl .taplab, #dy .taplab, #presets .taplab{font-size:9px}
+  #c{max-height:300px;width:auto;max-width:100%;margin-left:auto;margin-right:auto}
+  #rows .sys{padding:6px 8px;margin-bottom:6px}
+  #rows .bar{margin:4px 0 3px;height:16px}
+  .sys .nm{font-size:14px}
+  .ticks{font-size:11px}
+}
+
+@media(max-width:820px){#vA,#vB,#vC,#wrap1,#wrap2{order:3}}
+/* fold-tight */
+@media(max-width:820px){
+  #wrap1 .card .row{align-items:center}
+  #wrap1 .card .row .pill{font-size:12px}
+  #wrap1 .card label{margin:3px 0 1px}
+  #wrap1 .card .btns{margin-top:2px}
+  #wrap1 .card .btns:has(#mMed){grid-template-columns:1fr 1fr 1fr;gap:5px}
+  #wrap1 .card .btns:has(#mMed) .taplab{font-size:8px;line-height:1.05}
+  #wrap1 .card .btns:has(#mMed) button{font-size:12px;padding:4px 2px;line-height:1.1}
+  label[data-fold="later"]{order:5}
+}
+/* fold-tight2 */
+@media(max-width:820px){
+  #wrap1 .card .row{flex-wrap:nowrap;align-items:center;gap:6px}
+  #wrap1 .card .row > span:first-child{font-size:13px;white-space:nowrap}
+  #statusPill1{font-size:11px;white-space:nowrap;padding:3px 6px}
+  #wrap1 .layout{gap:4px}
+  #wrap1 [data-fold="primary"]{margin-bottom:2px}
+}
+/* fold-tabs */
+@media(max-width:820px){
+  #wrap2 .card .btns{grid-template-columns:1fr 1fr 1fr 1fr;gap:4px}
+  #wrap2 .card .btns .taplab{font-size:7.5px;line-height:1.05;letter-spacing:0}
+  #wrap2 .card .btns button{font-size:11px;padding:3px 2px;line-height:1.05;min-height:44px}
+  #wrap2 .card{padding:6px 7px}
+  #wrap2 .card label{margin:2px 0 1px}
+  #wrap2 .layout{gap:4px}
+}
+/* fold-tabs2 */
+@media(max-width:820px){
+  #wrap2 .card{margin-bottom:0}
+  #wrap2 [data-fold="visual"]{margin-top:0}
+  #wrap2 .layout{gap:2px;row-gap:2px}
+}
+</style></head><body><div class="page">
+<div class="foldhead"><div id="topbar"><a class="back" href="index.html">&larr; All Simulators</a><span id="hint">Arrow keys / knob switch paths or adjust outage length, F for full screen</span></div>
+<h1>Can Satellite Internet Replace GPS Time?</h1></div>
+<p data-fold="later" class="sub">Storms did not slow Low-Earth Satellite Internet (LEO), yet even on a calm day it cannot meet the <b>5G Network Timing Limit (&plusmn;1.5 millionths of a second)</b>.</p>
+<div data-fold="later" class="howto"><b>How to use:</b> 1. Tap any bar on the chart to inspect our 96.6-hour measurements &rarr; 2. Switch between <b>Log Scale</b> and <b>Linear Scale</b> to see the 2,800&times; gap &rarr; 3. Open Tab 2 to test backup clocks in a storm.</div>
+
+<div data-fold="primary" class="btns" style="margin-bottom:12px">
   <div class="tapslot"><span class="taplab">Tap button to compare timing paths</span><button id="tab1" class="btn btn-go">1. Compare All Paths (96.6 h Measured)</button></div>
   <div class="tapslot"><span class="taplab">Tap button to test backup clocks</span><button id="tab2" class="btn">2. Test Storm Backup Clocks (Holdover)</button></div>
 </div>
@@ -86,14 +155,14 @@ button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(15,23,42,.28
 <!-- TAB 1 -->
 <div id="wrap1"><div class="layout">
   <div class="vis-col">
-    <canvas id="c1" width="720" height="440"></canvas>
-    <p style="font-size:13px;color:#475569;margin:6px 0 0">Tap any bar to inspect its full 96.6-hour measured breakdown (16&ndash;20 Dec 2026, calm weather Kp &le; 3.7, 34,793 probes per path).</p>
-    <div class="why" style="margin-top:10px">
+    <canvas data-fold="visual" id="c1" width="720" height="440"></canvas>
+    <p data-fold="later" style="font-size:13px;color:#475569;margin:6px 0 0">Tap any bar to inspect its full 96.6-hour measured breakdown (16&ndash;20 Dec 2026, calm weather Kp &le; 3.7, 34,793 probes per path).</p>
+    <div data-fold="later" class="why" style="margin-top:10px">
       <b>Why it matters:</b> Even if you throw away every slow packet and keep only the single fastest reply every minute (5,798 min), Low-Earth satellite internet still has a <b>1.682 ms</b> offset (<b>~1,120&times;</b> over the 5G limit). The problem is one-way path asymmetry, not random jitter.
     </div>
   </div>
   <div class="ctrl-col">
-    <div class="card">
+    <div data-fold="primary" class="card">
       <div class="row">
         <span style="font-weight:700">Selected Path vs 5G Limit</span>
         <span id="statusPill1" class="pill p-bad">Out of Spec (~2,800&times;)</span>
@@ -109,25 +178,25 @@ button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(15,23,42,.28
         <div class="tapslot"><span class="taplab">Tap button to show fastest reply</span><button id="mFast" class="btn btn-sm">Fastest / Min</button></div>
         <div class="tapslot"><span class="taplab">Tap button to show worst 5%</span><button id="mP95" class="btn btn-sm">Worst 5% (p95)</button></div>
       </div>
-      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:13.5px;cursor:pointer">
+      <label data-fold="later" style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:13.5px;cursor:pointer">
         <input type="checkbox" id="showMifid" checked style="width:18px;height:18px"> Show 100 &micro;s financial trading limit (MiFID II)
       </label>
     </div>
-    <div class="card" id="pInfo"></div>
+    <div data-fold="later" class="card" id="pInfo"></div>
   </div>
 </div></div>
 
 <!-- TAB 2 -->
 <div id="wrap2" class="hide"><div class="layout">
   <div class="vis-col">
-    <canvas id="c2" width="720" height="440"></canvas>
-    <p style="font-size:13px;color:#475569;margin:6px 0 0"><span class="tag tp">PUBLISHED</span><span class="tag ti">ARGUED</span>Backup clock drift vs 5G Network Timing Limit (&plusmn;1.5 millionths of a second) when GPS is lost.</p>
-    <div class="why" style="margin-top:10px">
+    <canvas data-fold="visual" id="c2" width="720" height="440"></canvas>
+    <p data-fold="later" style="font-size:13px;color:#475569;margin:6px 0 0"><span class="tag tp">PUBLISHED</span><span class="tag ti">ARGUED</span>Backup clock drift vs 5G Network Timing Limit (&plusmn;1.5 millionths of a second) when GPS is lost.</p>
+    <div data-fold="later" class="why" style="margin-top:10px">
       <b>What this shows:</b> Everyday G1&ndash;G3 storms are absorbed by standard backup clocks (3&ndash;15 hours). Only a <b>Carrington-scale multi-day storm (1&ndash;3 days)</b> threatens rural or satellite-backhauled 5G masts that lack terrestrial fibre SyncE/PTP timing.
     </div>
   </div>
   <div class="ctrl-col">
-    <div class="card">
+    <div data-fold="primary" class="card">
       <div class="row">
         <span style="font-weight:700">5G Mast Outcome</span>
         <span id="statusPill2" class="pill p-bad">Out of Spec</span>
@@ -149,7 +218,7 @@ button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(15,23,42,.28
         <div class="tapslot"><span class="taplab">Tap button to pick a real storm</span><button class="btn btn-sm pre" data-h="12" data-n="Severe G4-G5 (May 2024)">May 2024 G5</button></div>
         <div class="tapslot"><span class="taplab">Tap button to pick an extreme storm</span><button class="btn btn-sm btn-storm pre" data-h="48" data-n="Carrington-Scale Extreme (1-3 days)">Carrington-Scale</button></div>
       </div>
-      <div id="verdictBox"></div>
+      <div data-fold="later" id="verdictBox"></div>
     </div>
   </div>
 </div></div>
@@ -365,5 +434,51 @@ window.KNOB=function(dir,big){if(tab===1){selIdx=(selIdx+dir+PATHS.length)%PATHS
   if(!dir||typeof window.KNOB!=='function')return;
   ev.preventDefault();window.KNOB(dir,big);
  },true);
+})();
+</script><script>
+(function(){
+  var items=[].slice.call(document.querySelectorAll('[data-fold]'));
+  var marks=items.map(function(el){
+    var ph=document.createComment('fold');
+    el.parentNode.insertBefore(ph, el);
+    return {el:el, ph:ph};
+  });
+  var page=document.querySelector('.page');
+  function restore(){
+    marks.forEach(function(m){
+      if(m.ph.parentNode) m.ph.parentNode.insertBefore(m.el, m.ph.nextSibling);
+    });
+  }
+  function apply(){
+    restore();
+    if(window.innerWidth>820) return;
+    var rank={primary:2, visual:3, later:5};
+    var sorted=items.slice().sort(function(a,b){
+      return (rank[a.getAttribute('data-fold')]||9)-(rank[b.getAttribute('data-fold')]||9);
+    });
+    sorted.forEach(function(el){
+      var host=el.closest('.layout');
+      if(host){ host.appendChild(el); return; }
+      if(el.getAttribute('data-fold')==='primary'){
+        var head=page.querySelector('.foldhead');
+        var anchor=head;
+        [].slice.call(page.children).forEach(function(ch){
+          if(ch.getAttribute && ch.getAttribute('data-fold')==='primary') anchor=ch;
+        });
+        anchor.after(el);
+      } else {
+        page.appendChild(el);
+      }
+    });
+    [].slice.call(document.querySelectorAll('.layout')).forEach(function(lay){
+      lay.style.display='flex';
+      lay.style.flexDirection='column';
+    });
+    var foot=page.querySelector('.foot');
+    if(foot) page.appendChild(foot);
+    [].slice.call(page.querySelectorAll('details')).forEach(function(d){ page.appendChild(d); });
+  }
+  apply();
+  window.addEventListener('resize', apply);
 })();
 </script></body></html>

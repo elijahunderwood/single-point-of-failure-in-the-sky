@@ -66,22 +66,66 @@ button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(15,23,42,.28
   .tapslot{flex:1 1 100%}
   button.btn,button.btn-sm{min-height:48px}
 }
+
+.foldhead{display:contents}
+@media(max-width:820px){
+  .page{display:flex;flex-direction:column;padding:6px 8px 14px}
+  .foldhead{display:flex;align-items:center;gap:8px;order:0;margin:0 0 6px}
+  .foldhead #topbar{margin:0;flex:0 0 auto}
+  .foldhead h1{font-size:16.5px;margin:0;line-height:1.15;flex:1 1 auto}
+  #topbar a.back{min-height:36px;padding:4px 8px;font-size:13px;border-radius:8px}
+  [data-fold="primary"]{order:2;margin:0 0 6px}
+  [data-fold="visual"]{order:3;margin:0 0 8px}
+  [data-fold="later"]{order:5;margin-top:0}
+  .foot, details.src{order:6}
+  .card{padding:8px 9px;margin-bottom:6px;border-radius:10px}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px}
+  .tapslot{flex:none;min-width:0}
+  .taplab{font-size:10px;letter-spacing:.02em;line-height:1.15}
+  button.btn,button.btn-sm{min-height:44px;padding:6px 8px;font-size:13.5px}
+  label{margin:4px 0 2px;font-size:13.5px}
+  input[type=range]{margin:6px 0}
+  select{min-height:40px;padding:6px 8px;font-size:14px}
+  .sub,.howto{margin:0 0 8px}
+  canvas,svg.diagram{margin:0}
+}
+
+@media(max-width:820px){
+  #pl, #dy, #presets, #md{grid-template-columns:1fr 1fr 1fr}
+  #pl .taplab, #dy .taplab, #presets .taplab{font-size:9px}
+  #c{max-height:300px;width:auto;max-width:100%;margin-left:auto;margin-right:auto}
+  #rows .sys{padding:6px 8px;margin-bottom:6px}
+  #rows .bar{margin:4px 0 3px;height:16px}
+  .sys .nm{font-size:14px}
+  .ticks{font-size:11px}
+}
+/* fold-tight */
+@media(max-width:820px){
+  #c{max-height:230px}
+  #ch{max-height:88px;margin-top:4px!important}
+  #moreControls{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+  #moreControls label{margin:2px 0}
+}
+/* fold-tight2 */
+@media(max-width:820px){
+  #moreControls{display:block}
+}
 </style></head><body><div class="page">
-<div id="topbar"><a class="back" href="index.html">&larr; All Simulators</a><span id="hint">Arrow keys / knob scrub timeline, F for full screen</span></div>
-<h1>Why a Shared Cause Hits Everyone at Once</h1>
-<p class="sub">Each drone replays real centimetre-level GPS position error (RTK) from a fixed reference station, 30 seconds at a time. <b style="color:#dc2626">Red</b> = drifted past allowed limit.</p>
-<div class="howto"><b>How to use:</b> 1. Switch between <b>Shared Cause (One Storm)</b> and <b>Unrelated Faults</b> &rarr; 2. Tap <b>&#9889; Jump to Worst Moment</b> &rarr; 3. Notice how adding more drones does NOT protect against a shared storm.</div>
+<div class="foldhead"><div id="topbar"><a class="back" href="index.html">&larr; All Simulators</a><span id="hint">Arrow keys / knob scrub timeline, F for full screen</span></div>
+<h1>Why a Shared Cause Hits Everyone at Once</h1></div>
+<p data-fold="later" class="sub">Each drone replays real centimetre-level GPS position error (RTK) from a fixed reference station, 30 seconds at a time. <b style="color:#dc2626">Red</b> = drifted past allowed limit.</p>
+<div data-fold="later" class="howto"><b>How to use:</b> 1. Switch between <b>Shared Cause (One Storm)</b> and <b>Unrelated Faults</b> &rarr; 2. Tap <b>&#9889; Jump to Worst Moment</b> &rarr; 3. Notice how adding more drones does NOT protect against a shared storm.</div>
 
 <div class="layout">
   <div class="vis-col">
-    <canvas id="c" width="580" height="330"></canvas>
-    <canvas id="ch" width="580" height="150" style="margin-top:8px"></canvas>
-    <div class="why" style="margin-top:10px">
+    <canvas data-fold="visual" id="c" width="580" height="330"></canvas>
+    <canvas data-fold="visual" id="ch" width="580" height="150" style="margin-top:8px"></canvas>
+    <div data-fold="later" class="why" style="margin-top:10px">
       <b>What this shows:</b> When faults are unrelated, having backups saves the fleet. When a solar storm hits the sky above everyone at once (a <b>common-mode failure</b>), every drone sharing GPS goes off course simultaneously.
     </div>
   </div>
   <div class="ctrl-col">
-    <div class="card">
+    <div data-fold="primary" class="card">
       <div class="row">
         <span style="font-weight:700">Fleet Status</span>
         <span id="statusPill" class="pill p-ok">Normal</span>
@@ -92,6 +136,8 @@ button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(15,23,42,.28
       </div>
       <label>Compare Failure Types</label>
       <div class="btns" id="md"></div>
+    </div>
+    <div data-fold="later" class="card" id="moreControls">
       <label for="pair">Location &amp; Distance to Correction Station</label>
       <select id="pair">
         <option value="KIRU-KIR0">Arctic Sweden (4.5 km)</option>
@@ -112,7 +158,7 @@ button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(15,23,42,.28
       <input id="tol" type="range" min="1" max="50" step="0.5" value="5">
     </div>
 
-    <div class="card">
+    <div data-fold="later" class="card">
       <div class="row"><span id="clock" style="font-weight:700;color:#475569"></span><b id="kp" style="color:#0284c7"></b></div>
       <div class="row"><span>Drones on course now</span><span class="big" id="on"></span></div>
       <div class="row"><span>Time when <b>every</b> drone failed together</span><b id="all" style="font-size:18px;color:#dc2626"></b></div>
@@ -193,5 +239,51 @@ window.KNOB=function(dir,big){playing=false;$('play').innerHTML='&#9654; Start S
   if(!dir||typeof window.KNOB!=='function')return;
   ev.preventDefault();window.KNOB(dir,big);
  },true);
+})();
+</script><script>
+(function(){
+  var items=[].slice.call(document.querySelectorAll('[data-fold]'));
+  var marks=items.map(function(el){
+    var ph=document.createComment('fold');
+    el.parentNode.insertBefore(ph, el);
+    return {el:el, ph:ph};
+  });
+  var page=document.querySelector('.page');
+  function restore(){
+    marks.forEach(function(m){
+      if(m.ph.parentNode) m.ph.parentNode.insertBefore(m.el, m.ph.nextSibling);
+    });
+  }
+  function apply(){
+    restore();
+    if(window.innerWidth>820) return;
+    var rank={primary:2, visual:3, later:5};
+    var sorted=items.slice().sort(function(a,b){
+      return (rank[a.getAttribute('data-fold')]||9)-(rank[b.getAttribute('data-fold')]||9);
+    });
+    sorted.forEach(function(el){
+      var host=el.closest('.layout');
+      if(host){ host.appendChild(el); return; }
+      if(el.getAttribute('data-fold')==='primary'){
+        var head=page.querySelector('.foldhead');
+        var anchor=head;
+        [].slice.call(page.children).forEach(function(ch){
+          if(ch.getAttribute && ch.getAttribute('data-fold')==='primary') anchor=ch;
+        });
+        anchor.after(el);
+      } else {
+        page.appendChild(el);
+      }
+    });
+    [].slice.call(document.querySelectorAll('.layout')).forEach(function(lay){
+      lay.style.display='flex';
+      lay.style.flexDirection='column';
+    });
+    var foot=page.querySelector('.foot');
+    if(foot) page.appendChild(foot);
+    [].slice.call(page.querySelectorAll('details')).forEach(function(d){ page.appendChild(d); });
+  }
+  apply();
+  window.addEventListener('resize', apply);
 })();
 </script></body></html>
