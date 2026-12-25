@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space Weather as a Common-Mode Threat &mdash; Interactive Simulators</title>
+<style>
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0f1d2b;color:#eef2f6;display:flex;flex-direction:column;min-height:100vh}
+header{padding:2.6vh 4vw 1.2vh;text-align:center}
+h1{margin:0;font-size:clamp(24px,3.2vw,42px);line-height:1.15}
+.sub{margin:1vh auto 0;max-width:960px;color:#b8c7d6;font-size:clamp(14px,1.55vw,19px);line-height:1.35}
+.thesis{margin:1.2vh auto 0;max-width:900px;background:#162b42;border:1px solid #355d87;border-left:4px solid #2ecc71;border-radius:8px;padding:8px 14px;color:#d8f3e3;font-size:clamp(13px,1.3vw,16px)}
+main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px;padding:2vh 4vw;align-content:center;max-width:1440px;width:100%;margin:0 auto}
+a.demo{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:16px 20px;border-radius:12px;background:#1a324d;border:2px solid #3a6694;color:#fff;text-decoration:none;transition:transform .08s,background .08s,border-color .08s}
+a.demo.new{background:#183a47;border-color:#2ea885}
+a.demo:hover,a.demo:focus{background:#23466b;border-color:#85c1e9;outline:none;transform:translateY(-2px)}
+a.demo.new:hover,a.demo.new:focus{background:#1f4c5c;border-color:#58d68d}
+a.demo .n{font-size:clamp(18px,2vw,24px);font-weight:bold;display:flex;align-items:center;gap:10px}
+a.demo .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#7fb3e6;color:#0f1d2b;font-size:16px;flex-shrink:0}
+a.demo.new .num{background:#58d68d}
+a.demo .d{font-size:14.5px;color:#d3deea;line-height:1.38}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tg{font-size:11px;font-weight:bold;padding:2px 7px;border-radius:4px;letter-spacing:.03em}
+.tm{background:#1e8449;color:#fff}.ti{background:#2471a3;color:#fff}.to{background:#4a6075;color:#eef2f6}.tn{background:#d68910;color:#fff}
+footer{padding:1.2vh 4vw 2vh;text-align:center;color:#8fa0b2;font-size:13px}
+</style></head><body>
+<header>
+  <h1>Space Weather as a Common-Mode Threat</h1>
+  <p class="sub">Interactive exhibition simulators for satellite navigation (GNSS) and low Earth orbit (LEO) satellite broadband</p>
+  <div class="thesis">&ldquo;Storms did not slow broadband, yet even on a calm day it cannot carry precise time&mdash;leaving GNSS as the shared weak point.&rdquo;</div>
+</header>
+<main id="menu">
+  <a class="demo" href="1_Cascade_Chain.html">
+    <div class="n"><span class="num">1</span>Cascade Chain</div>
+    <div class="d">Watch one solar flare or geomagnetic storm spread across GNSS, LEO satellite broadband, 5G/4G masts, precision farming, aviation, and rural sites.</div>
+    <div class="tags"><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
+  </a>
+  <a class="demo" href="2_Warning_Clock.html">
+    <div class="n"><span class="num">2</span>Warning Clock</div>
+    <div class="d">Compare zero-warning solar flares against 1&ndash;3 day CMEs across real storms including 10 Oct 2026 G3, 22&ndash;24 Dec 2026 G2, and Halloween 2003.</div>
+    <div class="tags"><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
+  </a>
+  <a class="demo" href="3_Sky_View.html">
+    <div class="n"><span class="num">3</span>Satellite Sky View</div>
+    <div class="d">Replay real 5-minute GPS sky plots from Troms&oslash;, Morpeth (Belfast twin), and Brussels to see which satellites are disturbed overhead.</div>
+    <div class="tags"><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
+  </a>
+  <a class="demo" href="4_Drone_Fleet.html">
+    <div class="n"><span class="num">4</span>Common-Mode Drone Fleet</div>
+    <div class="d">Compare shared-cause space weather errors against unrelated faults using real post-processed RTK reference-station data.</div>
+    <div class="tags"><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
+  </a>
+  <a class="demo" href="5_Timing_Holdover.html">
+    <div class="n"><span class="num">5</span>Timing Holdover</div>
+    <div class="d">Explore how long 5G/4G TDD phone masts (&plusmn;1.5 &micro;s) and trading systems (100 &micro;s) hold time on internal clocks during extreme multi-day GNSS outages.</div>
+    <div class="tags"><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
+  </a>
+  <a class="demo new" href="6_Three_Path_Timing.html">
+    <div class="n"><span class="num">6</span>Three-Path Timing &amp; Holdover</div>
+    <div class="d">Compare our 96.6-hour quiet-weather Fibre (0.585 ms) and LEO Ethernet/Wi-Fi (4.213 / 4.248 ms) NTP data against ITU-T G.8271 (&plusmn;1.5 &micro;s) with log/linear toggle.</div>
+    <div class="tags"><span class="tg tn">NEW</span><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
+  </a>
+  <a class="demo new" href="7_Latitude_Explorer.html">
+    <div class="n"><span class="num">7</span>Multi-Latitude Storm Explorer</div>
+    <div class="d">Slide Kp from 1 to 9+ across our 17-station, 8-storm IGS network (Troms&oslash; to London), Morpeth Kp50 = 7.66 [7.36&ndash;8.02], and Bogot&aacute;&rsquo;s post-sunset plasma bubbles.</div>
+    <div class="tags"><span class="tg tn">NEW</span><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
+  </a>
+</main>
+<footer>Works 100% offline and on GitHub Pages (relative links). Press <b>1&ndash;7</b> to launch a simulator, or use arrow keys + Enter. Press <b>F</b> for full screen.</footer>
+<script>
+(function(){
+ var links=[].slice.call(document.querySelectorAll('a.demo'));
+ function fs(){var d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var e=d.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)f.call(e)}}
+ window.addEventListener('keydown',function(ev){
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  var k=ev.key;
+  if(k==='f'||k==='F'){ev.preventDefault();fs();return}
+  if(k>='1'&&k<='7'){location.href=links[+k-1].getAttribute('href');return}
+  var i=links.indexOf(document.activeElement);
+  if(k==='ArrowDown'||k==='ArrowRight'){ev.preventDefault();links[(i+1)%links.length].focus()}
+  else if(k==='ArrowUp'||k==='ArrowLeft'){ev.preventDefault();links[(i<=0?links.length:i)-1].focus()}
+ });
+ links[0].focus();
+})();
+</script>
+</body></html>

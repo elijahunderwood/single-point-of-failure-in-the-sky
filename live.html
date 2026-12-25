@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belfast Monitoring Station — Live Feed</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --subtle: #94a3b8;
+    --ok-bg: #ecfdf5;
+    --ok-fg: #047857;
+    --ok-bd: #a7f3d0;
+    --warn-bg: #fffbeb;
+    --warn-fg: #b45309;
+    --warn-bd: #fde68a;
+    --alert-bg: #fef2f2;
+    --alert-fg: #b91c1c;
+    --alert-bd: #fecaca;
+    --muted-bg: #f1f5f9;
+    --muted-fg: #475569;
+    --muted-bd: #cbd5e1;
+    --roti: #0284c7;
+    --kp: #d97706;
+    --leo: #6366f1;
+    --loss: #e11d48;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .title-block .sub {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .pill.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+  .pill.alert { background: var(--alert-bg); color: var(--alert-fg); border-color: var(--alert-bd); }
+  .pill.muted { background: var(--muted-bg); color: var(--muted-fg); border-color: var(--muted-bd); }
+  .refresh-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .refresh-btn:hover { background: var(--muted-bg); color: var(--text); }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 860px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 480px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+    .wrap { padding: 10px; }
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 112px;
+  }
+  .kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .kpi-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .mini-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .mini-tag.ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+  .mini-tag.warn { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-bd); }
+  .mini-tag.alert { background: var(--alert-bg); color: var(--alert-fg); border-color: var(--alert-bd); }
+  .mini-tag.muted { background: var(--muted-bg); color: var(--muted-fg); border-color: var(--muted-bd); }
+  .kpi-val {
+    font-size: 1.55rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1.15;
+  }
+  .kpi-unit {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-left: 3px;
+  }
+  .kpi-meta {
+    margin-top: 6px;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .timing-bar {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .timing-bar.show { display: flex; }
+  .timing-bar strong { color: var(--text); font-weight: 650; }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px 12px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .chart-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .swatch-line {
+    width: 14px;
+    height: 0;
+    border-top: 2px dashed #dc2626;
+    display: inline-block;
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 310px;
+  }
+  @media (max-width: 480px) {
+    .chart-wrap { height: 270px; }
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: pan-y;
+  }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.94);
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+    opacity: 0;
+    transition: opacity 0.1s;
+    z-index: 10;
+    min-width: 175px;
+    max-width: 240px;
+  }
+  .tooltip.visible { opacity: 1; }
+  .tooltip .tt-time {
+    font-weight: 700;
+    color: #e2e8f0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding-bottom: 4px;
+    margin-bottom: 4px;
+  }
+  .tooltip .tt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    padding: 2px 4px;
+  }
+  footer a {
+    color: var(--roti);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  footer a:hover { text-decoration: underline; }
+  .err-banner {
+    display: none;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-bd);
+    color: var(--warn-fg);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+  .err-banner.show { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1 id="station-name">Belfast Monitoring Station — Live Feed</h1>
+      <p class="sub" id="station-sub">Dual-Frequency GNSS Receiver · LEO Satellite Broadband Monitor · Precision 1PPS Timing</p>
+    </div>
+    <div class="badges">
+      <span id="freshness-pill" class="pill muted"><span class="dot"></span>Loading…</span>
+      <span id="storm-pill" class="pill muted">G0 Quiet</span>
+      <button id="refresh-btn" class="refresh-btn" type="button" title="Refresh snapshot now">Refresh</button>
+    </div>
+  </header>
+
+  <div id="err-banner" class="err-banner"></div>
+
+  <section class="kpi-grid" aria-label="Latest station readings">
+    <div class="kpi">
+      <div class="kpi-head">
+        <span class="kpi-label">Ionosphere (ROTI)</span>
+        <span id="roti-tag" class="mini-tag muted">—</span>
+      </div>
+      <div class="kpi-val"><span id="roti-val">—</span><span class="kpi-unit">TECU/min</span></div>
+      <div class="kpi-meta" id="roti-meta">2nd-highest satellite · — satellites</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-head">
+        <span class="kpi-label">Geomagnetic Storm</span>
+        <span id="kp-tag" class="mini-tag muted">—</span>
+      </div>
+      <div class="kpi-val">Kp <span id="kp-val">—</span><span class="kpi-unit" id="dst-val"></span></div>
+      <div class="kpi-meta" id="sw-meta">IMF Bz — · Solar wind —</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-head">
+        <span class="kpi-label">LEO Broadband</span>
+        <span id="leo-tag" class="mini-tag muted">—</span>
+      </div>
+      <div class="kpi-val"><span id="leo-lat">—</span><span class="kpi-unit">ms</span></div>
+      <div class="kpi-meta" id="leo-meta">Median latency · Packet loss —</div>
+    </div>
+
+    <div class="kpi">
+      <div class="kpi-head">
+        <span class="kpi-label">GNSS Timing Accuracy</span>
+        <span id="tim-tag" class="mini-tag muted">—</span>
+      </div>
+      <div class="kpi-val"><span id="tim-val">—</span><span class="kpi-unit">ns</span></div>
+      <div class="kpi-meta" id="tim-meta">Receiver 1PPS vs ±1,500 ns telecom budget</div>
+    </div>
+  </section>
+
+  <div id="timing-bar" class="timing-bar"></div>
+
+  <section class="chart-card" aria-label="48-hour time series">
+    <div class="chart-head">
+      <div class="chart-title" id="chart-title">Last 48 Hours — Ionosphere (ROTI), Geomagnetic Kp &amp; LEO Broadband</div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:var(--roti)"></span>Belfast ROTI (TECU/min)</span>
+        <span class="legend-item"><span class="swatch" style="background:rgba(217,119,6,0.45)"></span>NOAA Kp</span>
+        <span class="legend-item"><span class="swatch-line"></span>Disturbed (0.50)</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--leo)"></span>LEO Latency (ms)</span>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="chart"></canvas>
+      <div id="tooltip" class="tooltip"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Read-only 5-minute snapshots from the Belfast Monitoring Station (times in UTC).</span>
+    <span>Open dataset: <a id="zenodo-link" href="https://doi.org/10.5281/zenodo.24314546" target="_blank" rel="noopener">Zenodo doi:10.5281/zenodo.24314546</a></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const REFRESH_MS = 5 * 60 * 1000;
+  let lastData = null;
+  let hoverX = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function fmt(v, d = 1) {
+    return (v === null || v === undefined || Number.isNaN(v)) ? "—" : Number(v).toFixed(d);
+  }
+
+  function parseUtc(iso) {
+    if (!iso) return null;
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  function fmtShortUtc(ms) {
+    const d = new Date(ms);
+    const mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()];
+    const dd = String(d.getUTCDate()).padStart(2, "0");
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const mm = String(d.getUTCMinutes()).padStart(2, "0");
+    return dd + " " + mon + " " + hh + ":" + mm + " UTC";
+  }
+
+  function fmtAxisUtc(ms) {
+    const d = new Date(ms);
+    const hh = String(d.getUTCHours()).padStart(2, "0");
+    const mm = String(d.getUTCMinutes()).padStart(2, "0");
+    if (hh === "00" && mm === "00") {
+      const mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()];
+      return d.getUTCDate() + " " + mon;
+    }
+    return hh + ":" + mm;
+  }
+
+  function updateFreshness(data) {
+    const pill = $("freshness-pill");
+    if (data.mode === "archive_sample") {
+      const wEnd = parseUtc(data.window_end_utc);
+      pill.className = "pill warn";
+      pill.innerHTML = '<span class="dot"></span>Archive sample · ' + (wEnd ? fmtShortUtc(wEnd.getTime()) : "offline");
+      return;
+    }
+    const gen = parseUtc(data.generated_utc);
+    if (!gen) {
+      pill.className = "pill muted";
+      pill.innerHTML = '<span class="dot"></span>Timestamp unavailable';
+      return;
+    }
+    const mins = Math.max(0, Math.round((Date.now() - gen.getTime()) / 60000));
+    const stale = mins > 30;
+    pill.className = "pill " + (stale ? "warn" : "ok");
+    const label = mins < 1 ? "Live · Updated just now"
+      : mins < 60 ? "Live · Updated " + mins + " min ago"
+      : "Stale · Updated " + Math.round(mins / 60) + " h ago";
+    pill.innerHTML = '<span class="dot"></span>' + label;
+  }
+
+  function renderKpis(data) {
+    const cur = data.current || {};
+    const roti = cur.roti || {};
+    const sw = cur.space_weather || {};
+    const leo = cur.leo_broadband || {};
+    const tim = cur.gnss_timing || {};
+
+    if (data.station_name) $("station-name").textContent = data.station_name + " — Live Feed";
+    if (data.instrument_summary) $("station-sub").textContent = data.instrument_summary;
+
+    // Storm badge
+    const sp = $("storm-pill");
+    sp.textContent = sw.g_label || "G0 Quiet";
+    sp.className = "pill " + (sw.storm_level || "muted");
+
+    // ROTI card
+    $("roti-val").textContent = fmt(roti.roti_2nd, 3);
+    const rt = $("roti-tag");
+    rt.textContent = roti.status || "—";
+    rt.className = "mini-tag " + (roti.status_level || "muted");
+    $("roti-meta").textContent = "2nd-highest satellite · " + (roti.n_sats != null ? roti.n_sats + " satellites tracked" : "—");
+
+    // Space weather card
+    $("kp-val").textContent = fmt(sw.kp, 2);
+    $("dst-val").textContent = sw.dst_nt != null ? " · Dst " + fmt(sw.dst_nt, 0) + " nT" : "";
+    const kt = $("kp-tag");
+    kt.textContent = sw.g_scale || "G0";
+    kt.className = "mini-tag " + (sw.storm_level || "muted");
+    const bzTxt = sw.bz_nt != null ? fmt(sw.bz_nt, 1) + " nT" : "—";
+    const swTxt = sw.solar_wind_kms != null ? fmt(sw.solar_wind_kms, 0) + " km/s" : "—";
+    $("sw-meta").textContent = "IMF Bz " + bzTxt + " · Solar wind " + swTxt;
+
+    // LEO card
+    $("leo-lat").textContent = fmt(leo.median_latency_ms, 1);
+    const lt = $("leo-tag");
+    const loss = leo.packet_loss_pct;
+    if (loss == null) {
+      lt.textContent = "—";
+      lt.className = "mini-tag muted";
+    } else if (loss >= 2.0) {
+      lt.textContent = "Degraded";
+      lt.className = "mini-tag alert";
+    } else if (loss >= 0.5) {
+      lt.textContent = "Minor loss";
+      lt.className = "mini-tag warn";
+    } else {
+      lt.textContent = "Nominal";
+      lt.className = "mini-tag ok";
+    }
+    $("leo-meta").textContent = "Median latency · Packet loss " + (loss != null ? fmt(loss, 2) + "%" : "—");
+
+    // GNSS timing card
+    $("tim-val").textContent = tim.t_acc_ns != null ? fmt(tim.t_acc_ns, 0) : "—";
+    const tt = $("tim-tag");
+    if (tim.t_acc_ns == null) {
+      tt.textContent = "—";
+      tt.className = "mini-tag muted";
+    } else if (tim.t_acc_ns <= 100) {
+      tt.textContent = "Locked";
+      tt.className = "mini-tag ok";
+    } else if (tim.t_acc_ns <= 1500) {
+      tt.textContent = "Within budget";
+      tt.className = "mini-tag warn";
+    } else {
+      tt.textContent = "Over budget";
+      tt.className = "mini-tag alert";
+    }
+    const svNote = tim.num_sv != null ? " · " + tim.num_sv + " SVs" : "";
+    $("tim-meta").textContent = "1PPS accuracy vs ±1,500 ns budget" + svNote;
+
+    // Optional three-path timing summary bar
+    const tb = $("timing-bar");
+    const tp = tim.three_path;
+    if (tp && tp.fibre_median_offset_ms != null && tp.leo_median_offset_ms != null) {
+      tb.className = "timing-bar show";
+      tb.innerHTML =
+        '<span><strong>Three-Path Timing Comparison (24 h median):</strong> Fibre Broadband offset <strong>' +
+        fmt(tp.fibre_median_offset_ms, 2) + ' ms</strong> (RTT ' + fmt(tp.fibre_median_rtt_ms, 1) +
+        ' ms) vs LEO Satellite Broadband offset <strong>' + fmt(tp.leo_median_offset_ms, 2) +
+        ' ms</strong> (RTT ' + fmt(tp.leo_median_rtt_ms, 1) + ' ms)</span>' +
+        '<span>Paired offset diff: <strong>' + fmt(tp.paired_diff_median_ms, 2) + ' ms</strong> (' +
+        Number(tp.n_pairs || 0).toLocaleString() + ' pairs)</span>';
+    } else {
+      tb.className = "timing-bar";
+    }
+
+    if (data.window_hours) {
+      $("chart-title").textContent = "Last " + data.window_hours + " Hours — Ionosphere (ROTI), Geomagnetic Kp & LEO Broadband";
+    }
+    if (data.links && data.links.zenodo_url) {
+      const a = $("zenodo-link");
+      a.href = data.links.zenodo_url;
+      a.textContent = "Zenodo doi:" + (data.links.zenodo_doi || "10.5281/zenodo.24314546");
+    }
+  }
+
+  function drawChart(data) {
+    const canvas = $("chart");
+    const ctx = canvas.getContext("2d");
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.max(300, Math.floor(rect.width));
+    const H = Math.max(220, Math.floor(rect.height));
+    if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const series = data.series || {};
+    const rotiPts = (series.roti || []).map(p => ({ t: Date.parse(p.t), r2: p.r2, n: p.n })).filter(p => !Number.isNaN(p.t));
+    const kpPts = (series.kp || []).map(p => ({ t: Date.parse(p.t), kp: p.kp })).filter(p => !Number.isNaN(p.t));
+    const leoPts = (series.leo || []).map(p => ({ t: Date.parse(p.t), lat: p.lat, loss: p.loss })).filter(p => !Number.isNaN(p.t));
+
+    const allT = [...rotiPts, ...kpPts, ...leoPts].map(p => p.t);
+    if (!allT.length) {
+      ctx.fillStyle = "#64748b";
+      ctx.font = "13px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("No time-series data available in this snapshot yet.", W / 2, H / 2);
+      return;
+    }
+
+    const tMin = Math.min(...allT);
+    const tMax = Math.max(...allT);
+    const tSpan = Math.max(tMax - tMin, 3600 * 1000);
+
+    const padL = 44, padR = 38, padT = 10, padB = 26, gap = 22;
+    const plotW = W - padL - padR;
+    const availH = H - padT - padB - gap;
+    const topH = Math.round(availH * 0.58);
+    const botY = padT + topH + gap;
+    const botH = availH - topH;
+
+    const xOf = (t) => padL + ((t - tMin) / tSpan) * plotW;
+
+    // Scales
+    const maxRoti = Math.max(0.65, ...rotiPts.map(p => p.r2 || 0)) * 1.12;
+    const yRoti = (v) => padT + topH - (Math.min(v, maxRoti) / maxRoti) * topH;
+    const yKp = (v) => padT + topH - (Math.min(v, 9) / 9) * topH;
+
+    const latVals = leoPts.map(p => p.lat).filter(v => v != null);
+    const minLat = latVals.length ? Math.max(0, Math.floor(Math.min(...latVals) / 10) * 10 - 5) : 0;
+    const maxLat = latVals.length ? Math.max(minLat + 20, Math.ceil(Math.max(...latVals) / 10) * 10 + 5) : 60;
+    const yLat = (v) => botY + botH - ((Math.max(minLat, Math.min(maxLat, v)) - minLat) / (maxLat - minLat)) * botH;
+
+    // Panel backgrounds & subtle grid
+    ctx.strokeStyle = "#f1f5f9";
+    ctx.lineWidth = 1;
+    [0, 0.5, 1].forEach((f) => {
+      const y1 = padT + topH * (1 - f);
+      ctx.beginPath(); ctx.moveTo(padL, y1); ctx.lineTo(W - padR, y1); ctx.stroke();
+      const y2 = botY + botH * (1 - f);
+      ctx.beginPath(); ctx.moveTo(padL, y2); ctx.lineTo(W - padR, y2); ctx.stroke();
+    });
+
+    // Kp bars (background of top panel, 3-hour width)
+    const barW = Math.max(3, (3 * 3600 * 1000 / tSpan) * plotW - 2);
+    for (const p of kpPts) {
+      const x = xOf(p.t);
+      const y = yKp(p.kp);
+      ctx.fillStyle = p.kp >= 6.67 ? "rgba(220, 38, 38, 0.25)"
+        : p.kp >= 4.67 ? "rgba(217, 119, 6, 0.28)"
+        : "rgba(217, 119, 6, 0.16)";
+      ctx.fillRect(Math.max(padL, x - barW / 2), y, Math.min(barW, W - padR - Math.max(padL, x - barW / 2)), padT + topH - y);
+    }
+
+    // ROTI threshold lines (0.25 elevated, 0.50 disturbed)
+    const drawThresh = (val, color, label) => {
+      if (val > maxRoti) return;
+      const y = yRoti(val);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = color;
+      ctx.font = "10px system-ui, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(label, padL + 4, y - 3);
+    };
+    drawThresh(0.50, "#dc2626", "Disturbed 0.50");
+    drawThresh(0.25, "#d97706", "Elevated 0.25");
+
+    // ROTI area + line
+    if (rotiPts.length > 1) {
+      ctx.beginPath();
+      rotiPts.forEach((p, i) => {
+        const x = xOf(p.t), y = yRoti(p.r2);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.lineTo(xOf(rotiPts[rotiPts.length - 1].t), padT + topH);
+      ctx.lineTo(xOf(rotiPts[0].t), padT + topH);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(2, 132, 199, 0.10)";
+      ctx.fill();
+
+      ctx.beginPath();
+      rotiPts.forEach((p, i) => {
+        const x = xOf(p.t), y = yRoti(p.r2);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+
+    // Bottom panel: LEO latency line + packet loss dots (> 0.5%)
+    const validLeo = leoPts.filter(p => p.lat != null);
+    if (validLeo.length > 1) {
+      ctx.beginPath();
+      validLeo.forEach((p, i) => {
+        const x = xOf(p.t), y = yLat(p.lat);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#6366f1";
+      ctx.lineWidth = 1.7;
+      ctx.stroke();
+    }
+    for (const p of leoPts) {
+      if (p.loss != null && p.loss >= 0.5) {
+        const x = xOf(p.t);
+        const y = p.lat != null ? yLat(p.lat) : botY + botH / 2;
+        ctx.fillStyle = "#e11d48";
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Panel borders
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, plotW, topH);
+    ctx.strokeRect(padL, botY, plotW, botH);
+
+    // Y-axis labels
+    ctx.fillStyle = "#64748b";
+    ctx.font = "10.5px system-ui, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(maxRoti.toFixed(2), padL - 5, padT + 9);
+    ctx.fillText((maxRoti / 2).toFixed(2), padL - 5, padT + topH / 2 + 3);
+    ctx.fillText("0.00", padL - 5, padT + topH);
+
+    ctx.fillText(maxLat + " ms", padL - 5, botY + 9);
+    ctx.fillText(Math.round((maxLat + minLat) / 2) + " ms", padL - 5, botY + botH / 2 + 3);
+    ctx.fillText(minLat + " ms", padL - 5, botY + botH);
+
+    // Right Y-axis for Kp
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#b45309";
+    ctx.fillText("Kp 9", W - padR + 4, padT + 9);
+    ctx.fillText("Kp 5", W - padR + 4, yKp(5) + 3);
+    ctx.fillText("Kp 0", W - padR + 4, padT + topH);
+
+    // X-axis ticks (every 6h or 12h depending on width)
+    const stepHours = W < 520 ? 12 : 6;
+    const stepMs = stepHours * 3600 * 1000;
+    const firstTick = Math.ceil(tMin / stepMs) * stepMs;
+    ctx.fillStyle = "#64748b";
+    ctx.textAlign = "center";
+    for (let t = firstTick; t <= tMax; t += stepMs) {
+      const x = xOf(t);
+      if (x < padL + 16 || x > W - padR - 16) continue;
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.beginPath(); ctx.moveTo(x, botY + botH); ctx.lineTo(x, botY + botH + 4); ctx.stroke();
+      ctx.fillText(fmtAxisUtc(t), x, H - 7);
+    }
+
+    // Hover crosshair & tooltip
+    const tip = $("tooltip");
+    if (hoverX !== null && hoverX >= padL && hoverX <= W - padR) {
+      const targetT = tMin + ((hoverX - padL) / plotW) * tSpan;
+      const nearest = (arr) => {
+        if (!arr.length) return null;
+        let best = arr[0], bestD = Math.abs(arr[0].t - targetT);
+        for (let i = 1; i < arr.length; i++) {
+          const d = Math.abs(arr[i].t - targetT);
+          if (d < bestD) { best = arr[i]; bestD = d; }
+        }
+        return bestD <= 4 * 3600 * 1000 ? best : null;
+      };
+      const nr = nearest(rotiPts);
+      const nk = nearest(kpPts);
+      const nl = nearest(leoPts);
+
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(hoverX, padT);
+      ctx.lineTo(hoverX, botY + botH);
+      ctx.stroke();
+
+      if (nr) {
+        ctx.fillStyle = "#0284c7";
+        ctx.beginPath(); ctx.arc(xOf(nr.t), yRoti(nr.r2), 3.8, 0, Math.PI * 2); ctx.fill();
+      }
+      if (nl && nl.lat != null) {
+        ctx.fillStyle = "#6366f1";
+        ctx.beginPath(); ctx.arc(xOf(nl.t), yLat(nl.lat), 3.8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      const displayT = nr ? nr.t : (nl ? nl.t : targetT);
+      let html = '<div class="tt-time">' + fmtShortUtc(displayT) + '</div>';
+      html += '<div class="tt-row"><span>Belfast ROTI</span><strong>' + (nr ? fmt(nr.r2, 3) + ' TECU/min' : '—') + '</strong></div>';
+      html += '<div class="tt-row"><span>NOAA Kp</span><strong>' + (nk ? fmt(nk.kp, 2) : '—') + '</strong></div>';
+      html += '<div class="tt-row"><span>LEO Latency</span><strong>' + (nl && nl.lat != null ? fmt(nl.lat, 1) + ' ms' : '—') + '</strong></div>';
+      html += '<div class="tt-row"><span>Packet Loss</span><strong>' + (nl && nl.loss != null ? fmt(nl.loss, 2) + '%' : '—') + '</strong></div>';
+      tip.innerHTML = html;
+      tip.className = "tooltip visible";
+
+      const tipW = tip.offsetWidth || 190;
+      let left = hoverX + 12;
+      if (left + tipW > W - 8) left = Math.max(8, hoverX - tipW - 12);
+      tip.style.left = left + "px";
+      tip.style.top = "12px";
+    } else {
+      tip.className = "tooltip";
+    }
+  }
+
+  async function loadSnapshot() {
+    const err = $("err-banner");
+    try {
+      const res = await fetch("./live_data.json?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      lastData = data;
+      err.className = "err-banner";
+      updateFreshness(data);
+      renderKpis(data);
+      drawChart(data);
+    } catch (e) {
+      err.textContent = "Could not load live_data.json (" + e.message + "). Retrying automatically in 5 minutes.";
+      err.className = "err-banner show";
+    }
+  }
+
+  const canvas = $("chart");
+  const setHover = (clientX) => {
+    const rect = canvas.getBoundingClientRect();
+    hoverX = clientX - rect.left;
+    if (lastData) drawChart(lastData);
+  };
+  canvas.addEventListener("mousemove", (e) => setHover(e.clientX));
+  canvas.addEventListener("mouseleave", () => { hoverX = null; if (lastData) drawChart(lastData); });
+  canvas.addEventListener("touchstart", (e) => { if (e.touches[0]) setHover(e.touches[0].clientX); }, { passive: true });
+  canvas.addEventListener("touchmove", (e) => { if (e.touches[0]) setHover(e.touches[0].clientX); }, { passive: true });
+  canvas.addEventListener("touchend", () => { hoverX = null; if (lastData) drawChart(lastData); });
+
+  $("refresh-btn").addEventListener("click", loadSnapshot);
+  window.addEventListener("resize", () => { if (lastData) drawChart(lastData); });
+
+  loadSnapshot();
+  setInterval(loadSnapshot, REFRESH_MS);
+  setInterval(() => { if (lastData) updateFreshness(lastData); }, 30000);
+})();
+</script>
+</body>
+</html>

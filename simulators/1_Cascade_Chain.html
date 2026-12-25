@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One cause, many failures: the space weather cascade</title>
+<style>*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef2f6;color:#1b2a38}
+h1{font-size:22px;margin:10px 16px 2px}.sub{margin:0 16px 8px;color:#456;font-size:15px}
+#wrap{display:flex;flex-wrap:wrap;gap:14px;padding:0 16px 8px;align-items:flex-start}
+.card{background:#fff;border:1px solid #bcc;border-radius:6px;padding:8px 11px;margin-bottom:8px;font-size:14.5px}
+label{font-weight:bold;display:block;margin-top:4px;font-size:14.5px}select,input[type=range]{width:100%;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.btns button,button.b{padding:8px 12px;border:2px solid #34495e;background:#fff;border-radius:6px;cursor:pointer;font-size:14.5px;font-weight:bold;color:#34495e}
+.btns button.on,button.b.on{background:#34495e;color:#fff}
+.ok{color:#1e8449}.bad{color:#c0392b}
+.foot{margin:0 16px 10px;font-size:12.5px;color:#34495e;background:#fff;border:1px solid #bcc;border-radius:6px;padding:7px 10px;line-height:1.45}
+.tag{display:inline-block;padding:1px 6px;border-radius:4px;color:#fff;font-weight:bold;font-size:11.5px;margin-right:4px}
+.tm{background:#1e8449}.tp{background:#2471a3}.ti{background:#d68910}
+svg{background:#fff;border:2px solid #34495e;border-radius:6px;display:block;max-width:100%;height:auto}
+.nt{font:bold 13px Arial;fill:#1b2a38}.ns{font:11.5px Arial;fill:#34495e}
+#info{font-size:14px;line-height:1.4;min-height:168px}
+.leg span{display:inline-block;width:14px;height:14px;border-radius:3px;border:3px solid;vertical-align:-2px;margin:0 4px 0 8px}
+#topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 16px 0;font:13px Arial,Helvetica,sans-serif}
+#topbar a{color:#2471a3;text-decoration:none;font-weight:bold;padding:2px 8px;border:1px solid #bcc;border-radius:5px;background:#fff}
+#topbar a:hover{background:#eaf2f8}#hint{color:#6b7c8c;font-size:12px}
+</style></head><body>
+<div id="topbar"><a href="index.html">&larr; Back to menu</a><span id="hint">Arrow keys / knob to adjust Kp, F for full screen</span></div>
+<h1>One cause, many failures: how space weather spreads across satellite-dependent systems</h1>
+<p class="sub">Press a button to watch an eruption spread from the Sun. Click any box to inspect the measured, published, or argued evidence behind it.</p>
+<div id="wrap">
+<svg id="s" width="660" height="455" viewBox="0 0 660 455"></svg>
+<div style="width:430px;max-width:100%">
+<div class="card">
+<div class="btns"><button id="bf" class="b">&#9728; Solar flare (no warning)</button><button id="bs" class="b">&#127788; Geomagnetic storm (1&ndash;3 days)</button></div>
+<label>Storm strength: Kp <span id="kv">8.0</span> <span id="gl" style="font-weight:normal"></span></label>
+<input id="kp" type="range" min="0" max="9" step="0.1" value="8">
+<div style="font-size:13.5px;margin-top:3px" id="pv"></div>
+</div>
+<div class="card" id="info">Choose a flare or a storm.</div>
+<div class="card leg" style="font-size:12.5px">Border: <span style="border-color:#1e8449"></span>measured <span style="border-color:#2471a3"></span>published <span style="border-color:#d68910"></span>argued, not measured<br>
+Fill: <span style="border-color:#c0392b;background:#fadbd8"></span>hit <span style="border-color:#d68910;background:#fdebd0"></span>vulnerable in extreme event <span style="border-color:#27ae60;background:#d5f5e3"></span>coped</div>
+</div></div>
+<div class="foot"><span class="tag tm">MEASURED</span>17-station IGS archive across 8 storms (Apr 2023&ndash;Oct 2026): Morpeth (57.2&deg; geomag, stand-in for Belfast at 57.3&deg; geomag / 54.6&deg;N) reaches 50% disturbance probability at <b>Kp50 = 7.66 (95% CI 7.36&ndash;8.02)</b>; Belfast station ceiling logged was <b>Kp 7.33</b> (10 Oct 2026 G3). EMBRACE frequency scaling: <b>n = 1.35 (95% CI 1.28&ndash;1.43, 266 L1/L2 pairs)</b>. Three-path timing baseline (96.6 h, 16&ndash;20 Dec 2026): Fibre NTP <b>0.585 ms</b> (~393&times;), LEO Ethernet <b>4.213 ms</b> (~2,800&times; ITU-T G.8271 &plusmn;1.5 &micro;s; fastest-per-min <b>1.682 ms</b> = ~1,120&times;), LEO Wi-Fi <b>4.248 ms</b>. <span class="tag tp">PUBLISHED</span>Aviation and flare radio-burst records from NOAA (2004), RAEng (2013), Cerruti et al. (2008), NASA (2025), STCE (2024). <span class="tag ti">ARGUED</span>Downstream impacts on 5G/4G TDD phone masts, card payments, eCall, and digital care alarms are architectural vulnerabilities relevant to <b>Carrington-scale / multi-day extreme events</b> (everyday G1&ndash;G3 storms are absorbed by oscillator holdover). No space-weather mobile network outage has been documented.</div>
+<script>
+const B=[-13.100709072110421,1.7095880931985559]; // Morpeth logistic fit: Kp50 = 7.66 (95% CI 7.36-8.02)
+const P=kp=>1/(1+Math.exp(-(B[0]+B[1]*kp)));
+const N={
+ sun:{x:60,y:225,t:'The Sun',s:'solar eruption',ev:'m',d:'Solar flares (8.3 min warning = none) and coronal mass ejections (CMEs, 1–3 days) often originate from the same active region. Across 1996–2026, 48% of G3+ storms followed an M5+ flare within 3 days, compared to ~20% by chance.'},
+ gps:{x:215,y:135,t:'Satellite navigation',s:'GNSS position & 1PPS time',ev:'m'},
+ leo:{x:215,y:330,t:'LEO satellite broadband',s:'Ku-band data link',ev:'m'},
+ mast:{x:400,y:65,t:'Phone masts (5G/4G)',s:'±1.5 µs TDD timing',ev:'a'},
+ card:{x:580,y:40,t:'Card payments',s:'mobile terminals',ev:'a'},
+ alarm:{x:580,y:115,t:'Care alarms',s:'mobile + broadband',ev:'a'},
+ farm:{x:400,y:225,t:'Precision farming',s:'RTK guidance',ev:'m'},
+ ecall:{x:580,y:190,t:'eCall in vehicles',s:'crash location',ev:'a'},
+ air:{x:580,y:270,t:'Aviation',s:'GNSS approaches',ev:'p'},
+ remote:{x:400,y:370,t:'Rural / LEO-backhauled',s:'no fibre timing backup',ev:'a'}
+};
+const E=[['sun','gps'],['sun','leo'],['gps','mast'],['gps','farm'],['gps','ecall'],['gps','air'],['mast','card'],['mast','alarm'],['mast','farm'],['mast','ecall'],['leo','remote'],['leo','farm'],['remote','mast']];
+const ns='http://www.w3.org/2000/svg',sv=document.getElementById('s');
+const el=(n,a)=>{const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+const EC={m:'#1e8449',p:'#2471a3',a:'#d68910'};
+const LE={},LN={};
+E.forEach(([a,b])=>{const A=N[a],C=N[b];const l=el('line',{x1:A.x,y1:A.y,x2:C.x,y2:C.y,stroke:'#c5ced8','stroke-width':3});if(a=='remote'&&b=='mast')l.setAttribute('stroke-dasharray','6 4');sv.appendChild(l);LE[a+'-'+b]=l});
+for(const k in N){const n=N[k],w=k=='sun'?92:156,h=46;const g=el('g',{style:'cursor:pointer'});
+ const r=el('rect',{x:n.x-w/2,y:n.y-h/2,width:w,height:h,rx:8,fill:k=='sun'?'#fdebd0':'#fff',stroke:k=='sun'?'#f39c12':EC[n.ev],'stroke-width':4});
+ const t1=el('text',{x:n.x,y:n.y-4,'text-anchor':'middle',class:'nt'});t1.textContent=n.t;
+ const t2=el('text',{x:n.x,y:n.y+13,'text-anchor':'middle',class:'ns'});t2.textContent=n.s;
+ g.appendChild(r);g.appendChild(t1);g.appendChild(t2);g.onclick=()=>show(k);sv.appendChild(g);LN[k]={r,t2,s0:n.s}}
+const lab=el('text',{x:12,y:442,class:'ns'});lab.textContent='Dashed link: LEO stays fast (31.5 vs 32.0 ms), yet 4.213 ms NTP (~2,800\u00d7 \u00b11.5 \u00b5s) cannot back up 5G time.';sv.appendChild(lab);
+let state={},msgs={},path=null,timers=[];
+function outcome(kind,kp){const p=P(kp),hit=p>=0.5,o={};
+ if(kind=='flare'){
+  o.gps=['hit','Extreme solar radio bursts can cause sunlit-side GNSS lock loss for minutes (Dec 2006, Cerruti et al. 2008). In Belfast monitoring, routine M-class flares produced no clear GNSS degradation.'];
+  o.leo=['ok','Ku-band LEO broadband is ~15× less sensitive to ionospheric scintillation than GPS L1 (EMBRACE scaling n = 1.35, 95% CI 1.28–1.43) and showed no flare slowdown in Belfast data.'];
+  o.mast=['ok','Oscillator holdover (3–15 h for an OCXO within ±1.5 µs) easily rides through a flare lasting minutes. RAEng (2013): no mobile network outages reported in Dec 2006.'];
+  o.farm=['could','Losing GNSS lock for minutes disrupts centimetre-level RTK guidance at both base station and vehicle simultaneously (argued from Dec 2006).'];
+  o.ecall=['ok','A brief gap of minutes is unlikely to prevent an automated crash-location message (argued).'];
+  o.air=['hit','Dec 2006 solar radio burst: US satellite approach guidance (WAAS) lost vertical guidance for ~15 minutes (RAEng 2013).'];
+  o.card=['ok','Phone masts hold timing through brief flares, so mobile card payments continue (argued).'];
+  o.alarm=['ok','Phone masts and broadband cope with brief flares (argued).'];
+  o.remote=['ok','LEO satellite broadband data service remained unaffected during measured flares.'];
+  o._path=['gps','leo','mast','farm','ecall','air','card','alarm','remote'];return o}
+ const pc=Math.round(100*p);
+ o.gps=[hit?'hit':'ok',(hit?'At this Kp, ':'Below Kp50 = 7.66 (95% CI 7.36–8.02), ')+'Morpeth (≈ Belfast, 57.3° geomag) is disturbed in ~'+pc+'% of 3-h blocks. Measured 10 Oct 2026 G3 (Kp 7.33): Morpeth 2.5% eve / 0.8% full day; Tromsø 55% eve / 28.0% full day; Belfast peak hour 18:00 UTC median ROTI 0.086 → 0.207 TECU/min (10.6% > 0.5). Severe storms (May 2024 G5): Morpeth up to 17.5%, Tromsø 51–61% (28.0–61.3% across 8 storms).'];
+ o.leo=[kp>7.33?'could':'ok',kp>7.33?'Beyond our Belfast ceiling (Kp 7.33): Ku-band enjoys ~15× weaker scintillation (n = 1.35, 95% CI 1.28–1.43), so data links likely cope better than GNSS, though extreme storms raise thermospheric drag (e.g. Feb 2022 launch loss). Crucially, even on calm days LEO Ethernet NTP is 4.213 ms (~2,800× ±1.5 µs) and cannot back up precision timing.':'Measured up to Kp 7.33 (10 Oct 2026 G3) and 22–24 Dec 2026 G2 (Kp 5.7): LEO broadband stayed at 31.5 vs 32.0 ms with zero outages. However, even in calm weather its 4.213 ms Ethernet NTP offset (~2,800× ±1.5 µs) cannot replace GNSS precision timing.'];
+ if(!hit){
+  for(const k of ['mast','ecall','air','card','alarm','remote'])o[k]=['ok','At Belfast’s latitude (57.3° geomag), everyday G1–G3 storms stay below Kp50 = 7.66 and are absorbed by mast oscillator holdover (3–15 h OCXO).'];
+  o.farm=['ok','Short-baseline RTK copes on quiet and moderate days (e.g. 22–24 Dec 2026 G2, Kp 5.7). Long baselines (95–121 km) are much more sensitive.'];
+  o._path=['gps','leo','farm','mast','remote'];return o}
+ o.mast=['could','5G/4G TDD masts require ±1.5 µs (ITU-T G.8271). Everyday G1–G3 storms are absorbed by OCXO holdover (3–15 h), but a Carrington-scale multi-day GNSS outage (1–3 days) threatens masts lacking fibre SyncE/PTP fallback. Argued, not measured.'];
+ o.farm=['hit','Measured (May 2024 G5, Kp 9.0): 121 km RTK baseline median error jumped to 18.5 cm (centimetre fix only 21% of the time) vs 0.8 cm quiet. Real tractors stopped or veered off course (NASA 2025).'];
+ o.ecall=['could','Vehicle eCall relies on GNSS for crash coordinates and mobile networks for transmission. In a multi-day extreme event, degraded fixes or patchy rural coverage could delay response. Argued.'];
+ o.air=['hit','Halloween 2003 G5: US satellite approach guidance lost vertical guidance for 15 h (NOAA 2004). Oct 2024 G4: ~16 h outage (STCE).'];
+ o.card=['could','Portable card terminals rely on mobile networks. Only a Carrington-scale multi-day event exceeding mast holdover would threaten rural/unbacked cells. Argued.'];
+ o.alarm=['could','Digital care alarms rely on broadband plus mobile backup; in extreme multi-day storms without fibre timing, rural cells face the shared GNSS weak point. Argued.'];
+ o.remote=['could','Common-mode timing trap (MEASURED): even when LEO broadband data stays online, its wired Ethernet NTP offset is 4.213 ms (~2,800× ±1.5 µs; fastest-per-min 1.682 ms = ~1,120×). Rural masts using LEO backhaul cannot borrow 5G timing from it.'];
+ o._path=['gps','leo','mast','farm','air','remote','ecall','card','alarm'];return o}
+const FILL={hit:['#fadbd8','#c0392b','HIT'],could:['#fdebd0','#d68910','EXTREME RISK'],ok:['#d5f5e3','#27ae60','COPED']};
+function reset(){timers.forEach(clearTimeout);timers=[];state={};msgs={};for(const k in LN){if(k=='sun')continue;LN[k].r.setAttribute('fill','#fff');LN[k].t2.textContent=LN[k].s0}for(const k in LE)LE[k].setAttribute('stroke','#c5ced8')}
+const LV={gps:1,leo:1,mast:2,farm:2,air:2,remote:2,ecall:3,card:3,alarm:3};
+function run(kind){reset();path=kind;document.getElementById('bf').className='b'+(kind=='flare'?' on':'');document.getElementById('bs').className='b'+(kind=='storm'?' on':'');
+ const kp=+document.getElementById('kp').value,o=outcome(kind,kp);
+ o._path.forEach(k=>{timers.push(setTimeout(()=>{const [st,why]=o[k];state[k]=st;msgs[k]=why;const f=FILL[st];LN[k].r.setAttribute('fill',f[0]);LN[k].t2.textContent=f[2];
+  E.forEach(([a,b])=>{if(b==k&&(a=='sun'||state[a]=='hit'||state[a]=='could')&&st!='ok')LE[a+'-'+b].setAttribute('stroke',f[1])});show(k)},450+650*(LV[k]-1)+110*o._path.indexOf(k)))});
+ timers.push(setTimeout(()=>{show('gps')},450+650*3+1200))}
+function show(k){const n=N[k];let h='<b style="font-size:16px">'+n.t+'</b> <span class="tag '+({m:'tm',p:'tp',a:'ti'}[n.ev])+'">'+({m:'MEASURED',p:'PUBLISHED',a:'ARGUED'}[n.ev])+'</span><br>';
+ if(k=='sun')h+=n.d;else if(msgs[k]){const f=FILL[state[k]];h+='<b style="color:'+f[1]+'">'+f[2]+' ('+(path=='flare'?'solar flare':'storm, Kp '+(+document.getElementById('kp').value).toFixed(1))+')</b><br>'+msgs[k]}else h+='Press a button to see what happens here.';
+ if(k=='leo'||k=='remote')h+='<br><i>Core thesis: storms did not slow broadband, yet even on a calm day it cannot carry precise time—leaving GNSS as the shared weak point.</i>';
+ document.getElementById('info').innerHTML=h}
+function kpUI(){const kp=+document.getElementById('kp').value,p=P(kp);document.getElementById('kv').textContent=kp.toFixed(1);
+ const G=kp>=9?'G5 Extreme':kp>=8?'G4 Severe':kp>=7?'G3 Strong':kp>=6?'G2 Moderate':kp>=5?'G1 Minor':'Quiet';document.getElementById('gl').textContent='('+G+')';
+ document.getElementById('pv').innerHTML='Disturbance chance at Belfast/Morpeth (57.3° geomag, Kp50 = 7.66 [7.36–8.02]): <b>'+Math.round(100*p)+'%</b>. Belfast logged ceiling: <b>Kp 7.33</b> (10 Oct 2026 G3).'}
+document.getElementById('bf').onclick=()=>run('flare');document.getElementById('bs').onclick=()=>run('storm');
+document.getElementById('kp').oninput=()=>{kpUI();if(path=='storm')run('storm')};
+kpUI();show('sun');
+if(location.hash=='#storm'){run('storm')}if(location.hash=='#flare'){run('flare')}
+</script><script>
+window.KNOB=function(dir,big){var s=document.getElementById('kp');var v=Math.round((+s.value+dir*(big?0.5:0.1))*10)/10;v=Math.max(0,Math.min(9,v));s.value=v;s.dispatchEvent(new Event('input'));};
+</script><script>
+/* Knob / keyboard control. A USB rotary knob normally sends arrow keys (or + / -). F = full screen. */
+(function(){
+ function fs(){var d=document;
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+  else{var e=d.documentElement;var f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)f.call(e)}}
+ window.addEventListener('keydown',function(ev){
+  if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
+  var tg=ev.target,tn=tg&&tg.tagName;
+  if(tn==='SELECT'||tn==='TEXTAREA'||(tn==='INPUT'&&tg.type!=='range'&&tg.type!=='checkbox'))return;
+  var k=ev.key;
+  if(k==='f'||k==='F'){ev.preventDefault();fs();return}
+  var dir=0,big=false;
+  if(k==='ArrowRight'||k==='+'||k==='='||k==='AudioVolumeUp')dir=1;
+  else if(k==='ArrowLeft'||k==='-'||k==='_'||k==='AudioVolumeDown')dir=-1;
+  else if(k==='ArrowUp'){dir=1;big=true}
+  else if(k==='ArrowDown'){dir=-1;big=true}
+  if(!dir||typeof window.KNOB!=='function')return;
+  ev.preventDefault();window.KNOB(dir,big);
+ },true);
+})();
+</script></body></html>
