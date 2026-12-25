@@ -56,6 +56,17 @@ canvas,svg.diagram{width:100%;max-width:100%;height:auto;display:block;backgroun
 }
 #c{max-width:460px;margin:0 auto}
 .ok{color:#166534;font-weight:700}.bad{color:#dc2626;font-weight:700}
+
+.tapslot{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:1 1 168px;min-width:0}
+.taplab{display:block;font-size:11.5px;font-weight:800;letter-spacing:.035em;text-transform:uppercase;color:#1e293b;line-height:1.25}
+.tapslot>.btn{width:100%}
+button.btn{box-shadow:0 3px 0 rgba(15,23,42,.28),0 5px 12px rgba(15,23,42,.10)}
+button.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(15,23,42,.28)}
+@media(max-width:820px){
+  .ctrl-col{order:-1}
+  .tapslot{flex:1 1 100%}
+  button.btn,button.btn-sm{min-height:48px}
+}
 </style></head><body><div class="page">
 <div id="topbar"><a class="back" href="index.html">&larr; All Simulators</a><span id="hint">Arrow keys / knob step through time, F for full screen</span></div>
 <h1>GPS Satellites Overhead in a Solar Storm</h1>
@@ -76,8 +87,8 @@ canvas,svg.diagram{width:100%;max-width:100%;height:auto;display:block;backgroun
         <span id="statusPill" class="pill p-ok">Normal</span>
       </div>
       <div class="btns" style="margin-top:10px">
-        <button id="play" class="btn btn-go">&#9208; Pause</button>
-        <button id="worst" class="btn btn-storm">&#9889; Jump to Roughest Moment</button>
+        <div class="tapslot"><span class="taplab">Tap button to start or pause</span><button id="play" class="btn btn-go">&#9208; Pause</button></div>
+        <div class="tapslot"><span class="taplab">Tap button to jump to storm peak</span><button id="worst" class="btn btn-storm">&#9889; Jump to Roughest Moment</button></div>
       </div>
       <label>Location</label>
       <div class="btns" id="pl"></div>
@@ -109,7 +120,7 @@ const D={"days":{"2026-10-02":{"kp":[0.667,0.667,0.0,0.333,0.333,0.0,0.667,1.667
 const PL=[['TRO1','Arctic (Tromsø)'],['MORP','Morpeth (≈ Belfast)'],['BRUX','Brussels']];
 const DY=[['2026-10-02','Quiet: 2 Oct 2026'],['2026-10-10','Storm: 10 Oct 2026 (Kp 7.3)'],['2024-05-11','Severe: 11 May 2024 (Kp 9)']];
 let st='MORP',day='2024-05-11',k=0,playing=true,acc=0;
-function mk(id,arr,get,set){const el=document.getElementById(id);el.innerHTML='';arr.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.className='btn btn-sm'+(v===get()?' on':'');b.onclick=()=>{set(v);mk(id,arr,get,set);update()};el.appendChild(b)})}
+function mk(id,arr,get,set){const el=document.getElementById(id);el.innerHTML='';const lab=id==='pl'?'Tap button to choose this place':'Tap button to pick a real day';arr.forEach(([v,l])=>{const slot=document.createElement('div');slot.className='tapslot';const cap=document.createElement('span');cap.className='taplab';cap.textContent=lab;const b=document.createElement('button');b.textContent=l;b.className='btn btn-sm'+(v===get()?' on':'');b.onclick=()=>{set(v);mk(id,arr,get,set);update()};slot.appendChild(cap);slot.appendChild(b);el.appendChild(slot)})}
 mk('pl',PL,()=>st,v=>st=v);mk('dy',DY,()=>day,v=>day=v);
 const cv=document.getElementById('c'),g=cv.getContext('2d'),W=cv.width,R=186,cx=W/2,cy=W/2;
 function xy(az,el){const r=R*(90-el)/90,a=az*Math.PI/180;return[cx+r*Math.sin(a),cy-r*Math.cos(a)]}
