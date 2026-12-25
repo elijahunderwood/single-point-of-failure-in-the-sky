@@ -1,200 +1,227 @@
-<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Three-Path Precision Timing &amp; Holdover Explorer</title>
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Can Satellite Internet Replace GPS Time?</title>
 <style>*{box-sizing:border-box}
-body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef2f6;color:#1b2a38}
-h1{font-size:22px;margin:10px 16px 2px}.sub{margin:0 16px 8px;color:#456;font-size:14.5px}
-#topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 16px 0;font:13px Arial,Helvetica,sans-serif}
-#topbar a{color:#2471a3;text-decoration:none;font-weight:bold;padding:2px 8px;border:1px solid #bcc;border-radius:5px;background:#fff}
-#topbar a:hover{background:#eaf2f8}#hint{color:#6b7c8c;font-size:12px}
-#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 16px 10px}
-.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-button.b{padding:8px 12px;border:2px solid #34495e;background:#fff;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;color:#34495e}
-button.b.on{background:#34495e;color:#fff}
-button.sm{padding:5px 9px;font-size:13px}
-#wrap1,#wrap2{display:flex;flex-wrap:wrap;gap:14px;padding:0 16px 10px;align-items:flex-start}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.45;font-size:15px}
+.page{max-width:1240px;margin:0 auto;padding:12px 14px 20px}
+#topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+#topbar a.back{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:10px;background:#fff;border:2px solid #0f172a;color:#0f172a;text-decoration:none;font-weight:700;font-size:14.5px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+#topbar a.back:hover{background:#e2e8f0}
+#hint{color:#64748b;font-size:12.5px}
+h1{font-size:clamp(20px,3vw,26px);margin:4px 0 4px;line-height:1.2;color:#0f172a}
+.sub{margin:0 0 10px;color:#475569;font-size:15px}
+.howto{background:#e0f2fe;border:1px solid #7dd3fc;border-left:5px solid #0284c7;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:14px;color:#0c4a6e}
+.howto b{color:#0369a1}
+.layout{display:flex;gap:14px;align-items:flex-start}
+.vis-col{flex:1 1 60%;min-width:0}
+.ctrl-col{flex:1 1 38%;min-width:0}
+.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(15,23,42,.05)}
+.card h2,.card h3{margin:0 0 6px;font-size:16px;color:#0f172a}
+label{font-weight:700;display:block;margin:8px 0 4px;font-size:14.5px;color:#0f172a}
+select{width:100%;min-height:44px;padding:8px 10px;border:2px solid #94a3b8;border-radius:9px;background:#fff;font-size:15px;color:#0f172a;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;background:#cbd5e1;border-radius:999px;outline:none;margin:10px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#0284c7;border:3px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.35);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#0284c7;border:3px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.35);cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:10px;border:2px solid #64748b;background:#fff;color:#0f172a;font-size:15px;font-weight:700;cursor:pointer;transition:transform .06s,filter .12s,background .12s;line-height:1.2}
+button.btn:hover{filter:brightness(.97)}
+button.btn:active{transform:translateY(1px)}
+button.btn-go{background:linear-gradient(180deg,#10b981,#059669);border-color:#047857;color:#fff;box-shadow:0 3px 10px rgba(5,150,105,.28)}
+button.btn-go:hover{filter:brightness(1.06)}
+button.btn-storm{background:linear-gradient(180deg,#f59e0b,#d97706);border-color:#b45309;color:#fff;box-shadow:0 3px 10px rgba(217,119,6,.28)}
+button.btn-storm:hover{filter:brightness(1.06)}
+button.btn-accent,button.btn.on{background:#0284c7;border-color:#0369a1;color:#fff;box-shadow:0 2px 8px rgba(2,132,199,.25)}
+button.btn-purple.on{background:#7c3aed;border-color:#6d28d9;color:#fff}
+button.btn-sm{min-height:42px;padding:7px 12px;font-size:13.5px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.p-ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.p-warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.p-bad{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.p-info{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;color:#fff;font-weight:700;font-size:11px;margin-right:5px;vertical-align:1px}
+.tm{background:#059669}.tp{background:#0284c7}.ti{background:#d97706}
+.why{background:#fffbeb;border:1px solid #fde68a;border-left:5px solid #d97706;border-radius:10px;padding:10px 12px;font-size:14px;color:#451a03}
+.foot{margin-top:4px;font-size:12.5px;color:#475569;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;line-height:1.5}
+canvas,svg.diagram{width:100%;max-width:100%;height:auto;display:block;background:#fff;border:2px solid #334155;border-radius:10px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0;flex-wrap:wrap}
+.big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:#0f172a}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:#64748b;margin-top:-4px}
 .hide{display:none!important}
-.card{background:#fff;border:1px solid #bcc;border-radius:6px;padding:9px 12px;margin-bottom:8px;font-size:14px;line-height:1.4}
-label{font-weight:bold;display:block;margin-top:6px;font-size:14px}
-input[type=range],select{width:100%;font-size:14.5px}
-canvas{border:2px solid #34495e;border-radius:6px;background:#fff;display:block;max-width:100%;height:auto}
-.tag{display:inline-block;padding:1px 6px;border-radius:4px;color:#fff;font-weight:bold;font-size:11px;margin-right:4px;vertical-align:1px}
-.tm{background:#1e8449}.tp{background:#2471a3}.ti{background:#d68910}
-.big{font-size:26px;font-weight:bold;font-variant-numeric:tabular-nums}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0}
-.ok{color:#1e8449;font-weight:bold}.bad{color:#c0392b;font-weight:bold}.warn{color:#b9770e;font-weight:bold}
-.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.statbox{background:#f5f8fb;border:1px solid #d5dfe8;border-radius:5px;padding:6px 8px}
-.statbox .k{font-size:11.5px;color:#567;font-weight:bold;letter-spacing:.02em}
-.statbox .v{font-size:16px;font-weight:bold;color:#1b2a38}
-.verdict{border-radius:6px;padding:9px 11px;font-size:14px;line-height:1.4;margin-top:6px;border-left:5px solid}
-.v-ok{background:#eafaf1;border-color:#1e8449;color:#145a32}
-.v-bad{background:#fdedec;border-color:#c0392b;color:#78281f}
-.foot{margin:0 16px 12px;font-size:12.5px;color:#34495e;background:#fff;border:1px solid #bcc;border-radius:6px;padding:8px 11px;line-height:1.45}
-</style></head><body>
-<div id="topbar"><a href="index.html">&larr; Back to menu</a><span id="hint">Arrow keys / knob adjust selected path or outage duration, F for full screen</span></div>
-<h1>Three-Path Precision Timing &amp; Holdover Explorer</h1>
-<p class="sub">Storms did not slow LEO satellite broadband, yet even on a calm day it cannot carry &plusmn;1.5 &micro;s timing&mdash;leaving GNSS as the shared weak point.</p>
+@media(max-width:820px){
+  .layout{flex-direction:column}
+  .vis-col,.ctrl-col{width:100%;flex:none}
+  #hint{display:none}
+  .btns button.btn-go,.btns button.btn-storm{flex:1 1 100%}
+  .btns button.btn-sm{flex:1 1 calc(50% - 4px)}
+}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.statbox{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px}
+.statbox .k{font-size:11.5px;color:#475569;font-weight:700}
+.statbox .v{font-size:16.5px;font-weight:800;color:#0f172a;margin-top:2px}
+.verdict{border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin-top:10px;border-left:5px solid}
+.v-ok{background:#dcfce7;border-color:#059669;color:#14532d}
+.v-bad{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+</style></head><body><div class="page">
+<div id="topbar"><a class="back" href="index.html">&larr; All Simulators</a><span id="hint">Arrow keys / knob switch paths or adjust outage length, F for full screen</span></div>
+<h1>Can Satellite Internet Replace GPS Time?</h1>
+<p class="sub">Storms did not slow Low-Earth Satellite Internet (LEO), yet even on a calm day it cannot meet the <b>5G Network Timing Limit (&plusmn;1.5 millionths of a second)</b>.</p>
+<div class="howto"><b>How to use:</b> 1. Tap any bar on the chart to inspect our 96.6-hour measurements &rarr; 2. Switch between <b>Log Scale</b> and <b>Linear Scale</b> to see the 2,800&times; gap &rarr; 3. Open Tab 2 to test backup clocks in a storm.</div>
 
-<div id="tabs">
-  <button id="tab1" class="b on">1. Measured Three-Path Timing (96.6 h)</button>
-  <button id="tab2" class="b">2. Storm Outage &amp; Oscillator Holdover</button>
+<div class="btns" style="margin-bottom:12px">
+  <button id="tab1" class="btn btn-go">1. Compare All Paths (96.6 h Measured)</button>
+  <button id="tab2" class="btn">2. Test Storm Backup Clocks (Holdover)</button>
 </div>
 
-<div id="wrap1">
-  <div style="flex:1 1 650px;max-width:740px">
+<!-- TAB 1 -->
+<div id="wrap1"><div class="layout">
+  <div class="vis-col">
     <canvas id="c1" width="720" height="440"></canvas>
-    <div style="font-size:12.5px;color:#456;margin-top:4px">Click any bar to inspect its full 96.6-hour measurement breakdown (16&ndash;20 Dec 2026, quiet weather Kp &le; 3.7, 34,793 probes per path).</div>
+    <p style="font-size:13px;color:#475569;margin:6px 0 0">Tap any bar to inspect its full 96.6-hour measured breakdown (16&ndash;20 Dec 2026, calm weather Kp &le; 3.7, 34,793 probes per path).</p>
+    <div class="why" style="margin-top:10px">
+      <b>Why it matters:</b> Even if you throw away every slow packet and keep only the single fastest reply every minute (5,798 min), Low-Earth satellite internet still has a <b>1.682 ms</b> offset (<b>~1,120&times;</b> over the 5G limit). The problem is one-way path asymmetry, not random jitter.
+    </div>
   </div>
-  <div style="flex:1 1 360px;max-width:440px">
+  <div class="ctrl-col">
     <div class="card">
-      <label style="margin-top:0">Axis scale</label>
+      <div class="row">
+        <span style="font-weight:700">Selected Path vs 5G Limit</span>
+        <span id="statusPill1" class="pill p-bad">Out of Spec (~2,800&times;)</span>
+      </div>
+      <label style="margin-top:10px">Chart Scale</label>
       <div class="btns">
-        <button id="scLog" class="b sm on">Logarithmic (see 2,800&times; gap)</button>
-        <button id="scLin" class="b sm">Linear (ms)</button>
+        <button id="scLog" class="btn btn-sm on">Log Scale (See 2,800&times; Gap)</button>
+        <button id="scLin" class="btn btn-sm">Linear Scale (ms)</button>
       </div>
-      <label>Measured statistic</label>
+      <label>Which Measurement to Show</label>
       <div class="btns">
-        <button id="mMed" class="b sm on">Median |&theta;|</button>
-        <button id="mFast" class="b sm">Fastest / min</button>
-        <button id="mP95" class="b sm">95th percentile</button>
+        <button id="mMed" class="btn btn-sm on">Typical (Median)</button>
+        <button id="mFast" class="btn btn-sm">Fastest / Min</button>
+        <button id="mP95" class="btn btn-sm">Worst 5% (p95)</button>
       </div>
-      <div style="margin-top:7px;font-size:13px;color:#456">
-        <label style="display:inline;font-weight:normal"><input type="checkbox" id="showMifid" checked> Show 100 &micro;s financial trading limit (MiFID II)</label>
-      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;font-size:13.5px;cursor:pointer">
+        <input type="checkbox" id="showMifid" checked style="width:18px;height:18px"> Show 100 &micro;s financial trading limit (MiFID II)
+      </label>
     </div>
     <div class="card" id="pInfo"></div>
-    <div class="card" style="background:#fef9e7;border-color:#e5c578;font-size:13.5px">
-      <b>Why fastest-per-minute matters:</b> Even keeping only the single lowest-delay reply each minute (5,798 min), LEO Ethernet stays at <b>1.682 ms (~1,120&times; &plusmn;1.5 &micro;s)</b>. That proves the error is <b>persistent uplink/downlink asymmetry</b> (&theta;<sub>bias</sub> = (d<sub>up</sub> &minus; d<sub>down</sub>)/2), not random jitter you can average away.
+  </div>
+</div></div>
+
+<!-- TAB 2 -->
+<div id="wrap2" class="hide"><div class="layout">
+  <div class="vis-col">
+    <canvas id="c2" width="720" height="440"></canvas>
+    <p style="font-size:13px;color:#475569;margin:6px 0 0"><span class="tag tp">PUBLISHED</span><span class="tag ti">ARGUED</span>Backup clock drift vs 5G Network Timing Limit (&plusmn;1.5 millionths of a second) when GPS is lost.</p>
+    <div class="why" style="margin-top:10px">
+      <b>What this shows:</b> Everyday G1&ndash;G3 storms are absorbed by standard backup clocks (3&ndash;15 hours). Only a <b>Carrington-scale multi-day storm (1&ndash;3 days)</b> threatens rural or satellite-backhauled 5G masts that lack terrestrial fibre SyncE/PTP timing.
     </div>
   </div>
-</div>
-
-<div id="wrap2" class="hide">
-  <div style="flex:1 1 650px;max-width:740px">
-    <canvas id="c2" width="720" height="440"></canvas>
-    <div style="font-size:12.5px;color:#456;margin-top:4px"><span class="tag tp">PUBLISHED</span><span class="tag ti">ARGUED</span>Illustrative drift curves against ITU-T G.8271 (&plusmn;1.5 &micro;s) for a 5G/4G TDD base station after losing GNSS timing.</div>
-  </div>
-  <div style="flex:1 1 360px;max-width:440px">
+  <div class="ctrl-col">
     <div class="card">
-      <label style="margin-top:0">Site timing backup / oscillator</label>
+      <div class="row">
+        <span style="font-weight:700">5G Mast Outcome</span>
+        <span id="statusPill2" class="pill p-bad">Out of Spec</span>
+      </div>
+      <label for="oscSel" style="margin-top:10px">Backup Clock / Timing Path</label>
       <select id="oscSel">
-        <option value="tcxo">TCXO (basic crystal, ~20 min holdover)</option>
-        <option value="ocxo" selected>OCXO (oven crystal, 3&ndash;15 h holdover)</option>
+        <option value="tcxo">Basic Crystal (TCXO &mdash; ~20 min holdover)</option>
+        <option value="ocxo" selected>Oven Crystal (OCXO &mdash; 3&ndash;15 h holdover)</option>
         <option value="synce">Fibre SyncE / PTP (&gt;24 h terrestrial fallback)</option>
-        <option value="rb">Rubidium atomic clock (~2.6 days holdover)</option>
+        <option value="rb">Rubidium Atomic Clock (~2.6 days holdover)</option>
       </select>
-      <label>Storm GNSS outage duration: <span id="durLbl">12 h</span></label>
+      <label>GPS Outage Length: <span id="durLbl" style="color:#0284c7">12 h</span></label>
       <input id="durSl" type="range" min="0.5" max="96" step="0.5" value="12">
-      <div style="display:flex;justify-content:space-between;font-size:12px;color:#567"><span>0.5 h</span><span>24 h (1 d)</span><span>48 h (2 d)</span><span>96 h (4 d)</span></div>
-      <label>Real &amp; extreme storm presets</label>
+      <div class="ticks"><span>0.5 h</span><span>24 h (1 d)</span><span>48 h (2 d)</span><span>96 h (4 d)</span></div>
+      <label>Try Real &amp; Extreme Storm Presets</label>
       <div class="btns">
-        <button class="b sm pre" data-h="0.5" data-n="22-24 Dec 2026 G2 (Kp 5.7)">Dec 2026 G2</button>
-        <button class="b sm pre" data-h="1.5" data-n="10 Oct 2026 G3 (Kp 7.33)">Oct 2026 G3</button>
-        <button class="b sm pre" data-h="12" data-n="Severe G4-G5 (May 2024)">May 2024 G5</button>
-        <button class="b sm pre" data-h="48" data-n="Carrington-Scale Extreme (1-3 days)">Carrington-Scale</button>
+        <button class="btn btn-sm pre" data-h="0.5" data-n="22-24 Dec 2026 G2 (Kp 5.7)">Dec 2026 G2</button>
+        <button class="btn btn-sm pre" data-h="1.5" data-n="10 Oct 2026 G3 (Kp 7.33)">Oct 2026 G3</button>
+        <button class="btn btn-sm pre" data-h="12" data-n="Severe G4-G5 (May 2024)">May 2024 G5</button>
+        <button class="btn btn-sm btn-storm pre" data-h="48" data-n="Carrington-Scale Extreme (1-3 days)">Carrington-Scale</button>
       </div>
       <div id="verdictBox"></div>
     </div>
-    <div class="card" style="font-size:13.5px">
-      <b>Why everyday storms do not drop 5G&mdash;and why extreme ones could:</b>
-      <ul style="margin:5px 0 0 18px;padding:0">
-        <li><b>G1&ndash;G3 storms</b> (like 22&ndash;24 Dec G2 and 10 Oct G3) are easily absorbed by standard OCXO holdover (3&ndash;15 h).</li>
-        <li><b>Carrington-scale multi-day outages (1&ndash;3 days)</b> exceed OCXO holdover. Urban masts with <b>fibre SyncE/PTP</b> survive, but rural or LEO-backhauled sites have no precision timing backup.</li>
-      </ul>
-    </div>
   </div>
-</div>
+</div></div>
 
 <div class="foot">
-  <span class="tag tm">MEASURED</span>Three-path experiment (96.6 h, 16&ndash;20 Dec 2026, quiet geomagnetic weather Kp &le; 3.7, local dual-frequency GNSS 1PPS Stratum 1 reference locked since 20:43 UTC 13 Dec 2026): Terrestrial Fibre NTP <b>0.585 ms</b> (~393&times;), LEO Ethernet <b>4.213 ms</b> (~2,800&times; &plusmn;1.5 &micro;s; fastest-per-min <b>1.682 ms</b> = ~1,120&times;), LEO Wi-Fi <b>4.248 ms</b> (corroborating 7-day Wi-Fi <b>4.0 ms</b>). LEO broadband data latency during 10 Oct 2026 G3 (Kp 7.33): <b>31.5 vs 32.0 ms</b>, zero outages; EMBRACE scaling <b>n = 1.35 (95% CI 1.28&ndash;1.43)</b>.
-  <span class="tag tp">PUBLISHED</span>ITU-T G.8271 (&plusmn;1.5 &micro;s 5G TDD; tighter classes 65&ndash;260 ns); MiFID II / RTS 25 (100 &micro;s); RAEng (2013) 1&ndash;3 day extreme GNSS outage scenario.
-  <span class="tag ti">ARGUED</span>Rural/LEO-backhauled mast holdover vulnerability applies to multi-day Carrington-scale events, not everyday G1&ndash;G3 storms.
+  <span class="tag tm">MEASURED</span>Three-path experiment (96.6 h, 16&ndash;20 Dec 2026, calm weather Kp &le; 3.7, dual-frequency GNSS 1PPS Stratum 1 reference locked since 20:43 UTC 13 Dec 2026): Terrestrial Fibre NTP <b>0.585 ms</b> (~393&times;), Low-Earth Satellite Internet Ethernet <b>4.213 ms</b> (~2,800&times; &plusmn;1.5 &micro;s; fastest-per-min <b>1.682 ms</b> = ~1,120&times;), Wi-Fi <b>4.248 ms</b> (corroborating 7-day Wi-Fi <b>4.0 ms</b>). LEO broadband data latency during 10 Oct 2026 G3 (Kp 7.33): <b>31.5 vs 32.0 ms</b>, zero outages; EMBRACE scaling <b>n = 1.35 (95% CI 1.28&ndash;1.43)</b>.
+  <span class="tag tp">PUBLISHED</span>ITU-T G.8271 (&plusmn;1.5 &micro;s; tighter classes 65&ndash;260 ns); MiFID II / RTS 25 (100 &micro;s); RAEng (2013) 1&ndash;3 day extreme storm scenario.
 </div>
-
+</div>
 <script>
 const $=id=>document.getElementById(id);
 let tab=1, scale='log', metric='med', selIdx=3;
 
 const PATHS=[
-  {id:'pps', name:'GNSS 1PPS Reference', med:0.025, fast:0.025, p95:0.027,
-   signed:'~22–27 ns spec', loss:'0% (locked)', mult:'0.017× (PASS)', col:'#1e8449', tag:'MEASURED',
-   desc:'Direct 1-pulse-per-second hardware signal from a dual-frequency GNSS receiver wired to a single-board computer (Stratum 1 locked since 20:43 UTC 13 Dec 2026; local computer RMS 0.4–7 µs). Easily meets ITU-T G.8271 ±1.5 µs.'},
-  {id:'fibre', name:'Terrestrial Fibre NTP', med:585, fast:613, p95:1420,
-   signed:'+0.55 ms', loss:'0.15%', mult:'~393× limit', col:'#2471a3', tag:'MEASURED',
-   desc:'Consumer fibre broadband NTP measured over 96.6 h (16–20 Dec 2026). Much tighter than satellite NTP, yet still ~393× outside ±1.5 µs. Operator-grade fibre requires dedicated hardware SyncE / PTP, not consumer NTP.'},
-  {id:'leofast', name:'LEO Broadband (Fastest/Min)', med:1682, fast:1682, p95:1682,
-   signed:'+1.68 ms (filtered)', loss:'5,798 min', mult:'~1,120× limit', col:'#d68910', tag:'MEASURED',
-   desc:'Keeping only the single lowest-RTT reply every minute (5,798 minutes) leaves 1.682 ms on wired Ethernet (1.670 ms on Wi-Fi, 0.613 ms on Fibre). Removing jitter still leaves ~1,120× the ±1.5 µs limit—proving persistent path asymmetry.'},
-  {id:'leoeth', name:'LEO Broadband (Wired Ethernet)', med:4213, fast:1682, p95:17920,
-   signed:'+3.74 ms', loss:'0.12% (34,793 probes)', mult:'~2,800× limit', col:'#c0392b', tag:'MEASURED',
-   desc:'Direct wired Ethernet to the LEO terminal over 96.6 h (34,793 probes, 0.12% unanswered). Eliminating Wi-Fi proves the 4.213 ms median offset (~2,800× ±1.5 µs) comes from the satellite link itself, not local Wi-Fi.'},
-  {id:'leowifi', name:'LEO Broadband (Wi-Fi)', med:4248, fast:1670, p95:17780,
-   signed:'+3.99 ms', loss:'20.1% unanswered', mult:'~2,830× limit', col:'#8e44ad', tag:'MEASURED',
-   desc:'Simultaneous Wi-Fi path over the same 96.6 h (4.248 ms median, corroborating the 7-day Wi-Fi run of 4.0 ms). Identical median offset to wired Ethernet (4.213 ms), showing Wi-Fi adds packet loss (20.1%) rather than the timing bias.'}
+  {id:'pps', name:'GPS 1PPS Reference', med:0.025, fast:0.025, p95:0.027,
+   signed:'~22–27 ns spec', loss:'0% (locked)', mult:'0.017× (PASS)', pass:true, col:'#059669',
+   desc:'Direct 1-pulse-per-second hardware signal from a dual-frequency GNSS receiver wired to a single-board computer (Stratum 1 locked since 20:43 UTC 13 Dec 2026; local computer RMS 0.4–7 µs). Easily meets the 5G Network Timing Limit (±1.5 µs).'},
+  {id:'fibre', name:'Terrestrial Fibre Internet', med:585, fast:613, p95:1420,
+   signed:'+0.55 ms', loss:'0.15%', mult:'~393× over limit', pass:false, col:'#0284c7',
+   desc:'Consumer fibre broadband NTP over 96.6 h (16–20 Dec 2026). Much tighter than satellite internet, yet still ~393× over ±1.5 µs. Mobile operators need dedicated hardware SyncE / PTP over fibre, not ordinary internet NTP.'},
+  {id:'leofast', name:'Satellite Internet (Fastest/Min)', med:1682, fast:1682, p95:1682,
+   signed:'+1.68 ms (filtered)', loss:'5,798 min', mult:'~1,120× over limit', pass:false, col:'#d97706',
+   desc:'Keeping only the single lowest-delay reply every minute (5,798 min) still leaves 1.682 ms on wired Ethernet (1.670 ms on Wi-Fi, 0.613 ms on Fibre). Even with jitter removed, persistent path asymmetry leaves it ~1,120× over ±1.5 µs.'},
+  {id:'leoeth', name:'Satellite Internet (Wired Ethernet)', med:4213, fast:1682, p95:17920,
+   signed:'+3.74 ms', loss:'0.12% (34,793 probes)', mult:'~2,800× over limit', pass:false, col:'#dc2626',
+   desc:'Direct wired Ethernet to the Low-Earth satellite internet terminal over 96.6 h (34,793 probes, 0.12% unanswered). Removing Wi-Fi proves the 4.213 ms error (~2,800× ±1.5 µs) comes from the satellite link itself.'},
+  {id:'leowifi', name:'Satellite Internet (Wi-Fi)', med:4248, fast:1670, p95:17780,
+   signed:'+3.99 ms', loss:'20.1% unanswered', mult:'~2,830× over limit', pass:false, col:'#7c3aed',
+   desc:'Simultaneous Wi-Fi path over the same 96.6 h (4.248 ms median, matching the 7-day Wi-Fi run of 4.0 ms). Identical median offset to wired Ethernet (4.213 ms), showing Wi-Fi adds dropped packets rather than the timing bias.'}
 ];
 
-function fmtUs(us){
-  if(us<1) return (us*1000).toFixed(0)+' ns';
-  if(us<1000) return (us<10?us.toFixed(2):us.toFixed(1))+' µs';
-  return (us/1000).toFixed(3)+' ms';
-}
+function fmtUs(us){if(us<1)return (us*1000).toFixed(0)+' ns';if(us<1000)return (us<10?us.toFixed(2):us.toFixed(1))+' µs';return (us/1000).toFixed(3)+' ms'}
 function getVal(p){return metric==='med'?p.med:(metric==='fast'?p.fast:p.p95)}
 
 let barRects=[];
 function draw1(){
   const cv=$('c1'), g=cv.getContext('2d'), W=cv.width, H=cv.height;
-  g.clearRect(0,0,W,H);
-  g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
-  const L=228, R=W-28, T=56, B=H-52;
+  g.clearRect(0,0,W,H); g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
+  const L=228, R=W-26, T=56, B=H-52;
   const maxUs=metric==='p95'?22000:6000;
   const minLog=Math.log10(0.01), maxLog=Math.log10(30000);
-  const xOf=us=>scale==='log'
-    ? L+(R-L)*(Math.log10(Math.max(0.01,us))-minLog)/(maxLog-minLog)
-    : L+(R-L)*(Math.min(maxUs,us)/maxUs);
+  const xOf=us=>scale==='log'?L+(R-L)*(Math.log10(Math.max(0.01,us))-minLog)/(maxLog-minLog):L+(R-L)*(Math.min(maxUs,us)/maxUs);
 
-  g.fillStyle='#1b2a38'; g.font='bold 15px Arial'; g.textAlign='left';
-  const mLabel=metric==='med'?'Median |offset|':(metric==='fast'?'Fastest reply per minute':'95th percentile |offset|');
-  g.fillText('Measured Timing Offset vs ITU-T G.8271 (±1.5 µs) — '+mLabel, 16, 25);
-  g.fillStyle='#567'; g.font='12.5px Arial';
-  g.fillText(scale==='log'?'Logarithmic axis (each grid line = 10× larger offset)':'Linear axis (notice how ±1.5 µs collapses to zero next to 4.213 ms!)', 16, 43);
+  g.fillStyle='#0f172a'; g.font='bold 15px Arial'; g.textAlign='left';
+  const mLabel=metric==='med'?'Typical Error (Median |offset|)':(metric==='fast'?'Fastest Reply per Minute':'Worst 5% (95th Percentile)');
+  g.fillText('Timing Error vs 5G Limit (±1.5 µs) — '+mLabel, 16, 25);
+  g.fillStyle='#475569'; g.font='12.5px Arial';
+  g.fillText(scale==='log'?'Logarithmic axis (each step = 10× larger error)':'Linear axis (notice how the ±1.5 µs 5G limit collapses to zero!)', 16, 43);
 
   const ticks=scale==='log'?[0.01,0.1,1,10,100,1000,10000]:(metric==='p95'?[0,5000,10000,15000,20000]:[0,1000,2000,3000,4000,5000,6000]);
   g.font='11.5px Arial'; g.textAlign='center';
   ticks.forEach(tk=>{
-    const x=xOf(tk);
-    g.strokeStyle='#e1e8ef'; g.lineWidth=1;
+    const x=xOf(tk); g.strokeStyle='#e2e8f0'; g.lineWidth=1;
     g.beginPath(); g.moveTo(x,T); g.lineTo(x,B); g.stroke();
-    g.fillStyle='#567';
+    g.fillStyle='#475569';
     const lbl=tk===0?'0':(tk<1?(tk*1000)+' ns':(tk<1000?tk+' µs':(tk/1000)+' ms'));
     g.fillText(lbl, x, B+18);
   });
 
   const xLim=xOf(1.5);
-  g.strokeStyle='#c0392b'; g.lineWidth=2.5; g.setLineDash([6,4]);
-  g.beginPath(); g.moveTo(xLim,T-4); g.lineTo(xLim,B+4); g.stroke();
-  g.setLineDash([]);
-  g.fillStyle='#c0392b'; g.font='bold 11.5px Arial'; g.textAlign='center';
-  g.fillText('ITU-T ±1.5 µs', Math.max(L+44, xLim), T-8);
+  g.strokeStyle='#dc2626'; g.lineWidth=2.5; g.setLineDash([6,4]);
+  g.beginPath(); g.moveTo(xLim,T-4); g.lineTo(xLim,B+4); g.stroke(); g.setLineDash([]);
+  g.fillStyle='#dc2626'; g.font='bold 11.5px Arial'; g.textAlign='center';
+  g.fillText('5G Limit ±1.5 µs', Math.max(L+52, xLim), T-8);
 
   if($('showMifid').checked){
     const xM=xOf(100);
-    g.strokeStyle='#7d3c98'; g.lineWidth=1.8; g.setLineDash([3,4]);
-    g.beginPath(); g.moveTo(xM,T+6); g.lineTo(xM,B+4); g.stroke();
-    g.setLineDash([]);
-    g.fillStyle='#7d3c98'; g.font='11px Arial'; g.textAlign='center';
-    g.fillText('MiFID II 100 µs', xM, B+34);
+    g.strokeStyle='#7c3aed'; g.lineWidth=1.8; g.setLineDash([3,4]);
+    g.beginPath(); g.moveTo(xM,T+6); g.lineTo(xM,B+4); g.stroke(); g.setLineDash([]);
+    g.fillStyle='#7c3aed'; g.font='11px Arial'; g.textAlign='center';
+    g.fillText('Trading 100 µs', xM, B+34);
   }
 
   barRects=[];
   const rowH=(B-T)/PATHS.length;
   PATHS.forEach((p,i)=>{
     const y=T+i*rowH+12, bh=rowH-24;
-    const v=getVal(p), x1=xOf(v);
-    const isSel=i===selIdx;
+    const v=getVal(p), x1=xOf(v), isSel=i===selIdx;
     if(isSel){
-      g.fillStyle='#eef5fc'; g.fillRect(6, y-6, W-12, bh+12);
-      g.strokeStyle='#2471a3'; g.lineWidth=1.5; g.strokeRect(6, y-6, W-12, bh+12);
+      g.fillStyle='#e0f2fe'; g.fillRect(6, y-6, W-12, bh+12);
+      g.strokeStyle='#0284c7'; g.lineWidth=1.8; g.strokeRect(6, y-6, W-12, bh+12);
     }
-    g.fillStyle='#1b2a38'; g.font=(isSel?'bold ':'')+'13px Arial'; g.textAlign='right';
+    g.fillStyle='#0f172a'; g.font=(isSel?'bold ':'')+'13px Arial'; g.textAlign='right';
     g.fillText(p.name, L-10, y+bh/2+5);
     g.fillStyle=p.col;
     const bw=Math.max(4, x1-L);
@@ -203,28 +230,28 @@ function draw1(){
     const rTxt=ratio<1?'PASS':('~'+Math.round(ratio).toLocaleString()+'×');
     const txt=fmtUs(v)+' ('+rTxt+')';
     g.font='bold 12px Arial';
-    if(L+bw+130 < W){
-      g.fillStyle='#1b2a38'; g.textAlign='left'; g.fillText(txt, L+bw+7, y+bh/2+4);
-    } else {
-      g.fillStyle='#ffffff'; g.textAlign='right'; g.fillText(txt, L+bw-7, y+bh/2+4);
-    }
+    if(L+bw+132 < W){g.fillStyle='#0f172a'; g.textAlign='left'; g.fillText(txt, L+bw+7, y+bh/2+4)}
+    else{g.fillStyle='#ffffff'; g.textAlign='right'; g.fillText(txt, L+bw-7, y+bh/2+4)}
     barRects.push({i:i, x:6, y:y-6, w:W-12, h:bh+12});
   });
 
-  g.fillStyle='#34495e'; g.font='bold 12px Arial'; g.textAlign='center';
-  g.fillText('Clock Offset Magnitude |θ| (quiet weather, Kp ≤ 3.7)', (L+R)/2, H-6);
+  g.fillStyle='#334155'; g.font='bold 12px Arial'; g.textAlign='center';
+  g.fillText('Measured Clock Error |θ| in Calm Weather (Kp ≤ 3.7)', (L+R)/2, H-6);
 }
 
 function updateInfo(){
   const p=PATHS[selIdx];
+  const sp=$('statusPill1');
+  if(p.pass){sp.className='pill p-ok'; sp.textContent='Normal — Meets 5G Limit';}
+  else{sp.className='pill p-bad'; sp.textContent='Out of Spec — '+p.mult;}
   $('pInfo').innerHTML=
-    '<div style="font-size:16px;font-weight:bold;color:'+p.col+'">'+p.name+' <span class="tag tm">'+p.tag+'</span></div>'+
+    '<div style="font-size:16px;font-weight:800;color:'+p.col+'">'+p.name+' <span class="tag tm">MEASURED</span></div>'+
     '<div class="statgrid">'+
-    '<div class="statbox"><div class="k">Median |&theta;|</div><div class="v">'+fmtUs(p.med)+'</div></div>'+
-    '<div class="statbox"><div class="k">vs &plusmn;1.5 &micro;s limit</div><div class="v">'+p.mult+'</div></div>'+
-    '<div class="statbox"><div class="k">Signed / Detail</div><div class="v" style="font-size:14px">'+p.signed+'</div></div>'+
-    '<div class="statbox"><div class="k">Unanswered / Span</div><div class="v" style="font-size:14px">'+p.loss+'</div></div>'+
-    '</div><p style="margin:8px 0 0;font-size:13.5px">'+p.desc+'</p>';
+    '<div class="statbox"><div class="k">Typical Error (Median)</div><div class="v">'+fmtUs(p.med)+'</div></div>'+
+    '<div class="statbox"><div class="k">vs &plusmn;1.5 &micro;s 5G limit</div><div class="v">'+p.mult+'</div></div>'+
+    '<div class="statbox"><div class="k">Signed Bias</div><div class="v" style="font-size:14.5px">'+p.signed+'</div></div>'+
+    '<div class="statbox"><div class="k">Unanswered / Span</div><div class="v" style="font-size:14.5px">'+p.loss+'</div></div>'+
+    '</div><p style="margin:8px 0 0;font-size:13.5px;color:#334155">'+p.desc+'</p>';
 }
 
 $('c1').addEventListener('click', ev=>{
@@ -233,127 +260,82 @@ $('c1').addEventListener('click', ev=>{
   for(const b of barRects){ if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){ selIdx=b.i; draw1(); updateInfo(); break; } }
 });
 
-$('scLog').onclick=()=>{scale='log';$('scLog').className='b sm on';$('scLin').className='b sm';draw1()};
-$('scLin').onclick=()=>{scale='lin';$('scLin').className='b sm on';$('scLog').className='b sm';draw1()};
-$('mMed').onclick=()=>{metric='med';$('mMed').className='b sm on';$('mFast').className='b sm';$('mP95').className='b sm';draw1()};
-$('mFast').onclick=()=>{metric='fast';$('mFast').className='b sm on';$('mMed').className='b sm';$('mP95').className='b sm';draw1()};
-$('mP95').onclick=()=>{metric='p95';$('mP95').className='b sm on';$('mMed').className='b sm';$('mFast').className='b sm';draw1()};
+$('scLog').onclick=()=>{scale='log';$('scLog').className='btn btn-sm on';$('scLin').className='btn btn-sm';draw1()};
+$('scLin').onclick=()=>{scale='lin';$('scLin').className='btn btn-sm on';$('scLog').className='btn btn-sm';draw1()};
+$('mMed').onclick=()=>{metric='med';$('mMed').className='btn btn-sm on';$('mFast').className='btn btn-sm';$('mP95').className='btn btn-sm';draw1()};
+$('mFast').onclick=()=>{metric='fast';$('mFast').className='btn btn-sm on';$('mMed').className='btn btn-sm';$('mP95').className='btn btn-sm';draw1()};
+$('mP95').onclick=()=>{metric='p95';$('mP95').className='btn btn-sm on';$('mMed').className='btn btn-sm';$('mFast').className='btn btn-sm';draw1()};
 $('showMifid').onchange=draw1;
 
 const OSCS={
-  tcxo:{name:'TCXO (basic crystal)', holdH:0.33, range:'~15–30 min', col:'#c0392b',
-        driftUs:h=>1.5*Math.pow(h/0.33,1.35), synce:false,
-        note:'Low-cost crystal oscillator; breaches ±1.5 µs in ~20 minutes without GNSS.'},
-  ocxo:{name:'OCXO (oven-controlled crystal)', holdH:6.0, range:'3–15 hours', col:'#d68910',
-        driftUs:h=>1.5*Math.pow(h/6.0,1.45), synce:false,
-        note:'Standard 5G/4G macrocell holdover clock. Easily absorbs everyday G1–G3 storms, but fails during a multi-day Carrington-scale GNSS outage unless backed by fibre SyncE/PTP.'},
-  synce:{name:'Fibre SyncE / PTP Terrestrial Fallback', holdH:999, range:'>24 h (continuous)', col:'#1e8449',
-         driftUs:h=>0.25+0.002*h, synce:true,
-         note:'Hardware-assisted synchronous Ethernet / Precision Time Protocol over operator fibre keeps masts inside ±1.5 µs without GNSS. Rural / LEO-backhauled sites lack this path.'},
-  rb:{name:'Rubidium Atomic Clock', holdH:62.4, range:'~2.6 days (1–5 days)', col:'#2471a3',
-      driftUs:h=>1.5*(h/62.4), synce:false,
-      note:'High-cost atomic holdover oscillator (~2.6 days within ±1.5 µs). Rides through almost all severe storms and most extreme multi-day events.'}
+  tcxo:{name:'Basic Crystal (TCXO)', holdH:0.33, range:'~15–30 min', col:'#dc2626', driftUs:h=>1.5*Math.pow(h/0.33,1.35), synce:false,
+        note:'Low-cost crystal clock; breaks ±1.5 µs in ~20 minutes without GPS.'},
+  ocxo:{name:'Oven Crystal (OCXO)', holdH:6.0, range:'3–15 hours', col:'#d97706', driftUs:h=>1.5*Math.pow(h/6.0,1.45), synce:false,
+        note:'Standard 5G phone mast backup clock. Absorbs everyday G1–G3 storms, but fails in a multi-day Carrington-scale outage without fibre timing.'},
+  synce:{name:'Fibre SyncE / PTP Terrestrial Fallback', holdH:999, range:'>24 h (continuous)', col:'#059669', driftUs:h=>0.25+0.002*h, synce:true,
+         note:'Dedicated operator fibre timing keeps urban masts inside ±1.5 µs without GPS. Rural / satellite-backhauled masts lack this path.'},
+  rb:{name:'Rubidium Atomic Clock', holdH:62.4, range:'~2.6 days (1–5 days)', col:'#0284c7', driftUs:h=>1.5*(h/62.4), synce:false,
+      note:'High-cost atomic backup clock (~2.6 days within ±1.5 µs). Rides through almost all severe storms.'}
 };
-
 let durH=12, presetName='Severe G4-G5 (May 2024)';
 
 function draw2(){
   const cv=$('c2'), g=cv.getContext('2d'), W=cv.width, H=cv.height;
-  g.clearRect(0,0,W,H);
-  g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
+  g.clearRect(0,0,W,H); g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
   const o=OSCS[$('oscSel').value];
-  const L=74, R=W-28, T=54, B=H-52;
-  const maxH=96, maxUs=6.0;
-  const xOf=h=>L+(R-L)*(h/maxH);
-  const yOf=u=>B-(B-T)*(Math.min(maxUs,u)/maxUs);
+  const L=74, R=W-26, T=54, B=H-50, maxH=96, maxUs=6.0;
+  const xOf=h=>L+(R-L)*(h/maxH), yOf=u=>B-(B-T)*(Math.min(maxUs,u)/maxUs);
 
-  g.fillStyle='#1b2a38'; g.font='bold 15px Arial'; g.textAlign='left';
-  g.fillText('5G TDD Mast Clock Drift During GNSS Outage: '+o.name, 16, 24);
-  g.fillStyle='#567'; g.font='12.5px Arial';
-  g.fillText('Selected outage: '+durH+' h ('+presetName+') — ITU-T G.8271 limit = ±1.5 µs', 16, 42);
+  g.fillStyle='#0f172a'; g.font='bold 15px Arial'; g.textAlign='left';
+  g.fillText('5G Mast Backup Clock Drift: '+o.name, 16, 24);
+  g.fillStyle='#475569'; g.font='12.5px Arial';
+  g.fillText('Outage: '+durH+' h ('+presetName+') — 5G Timing Limit = ±1.5 µs', 16, 42);
 
-  g.fillStyle='rgba(214,137,16,0.12)';
-  g.fillRect(xOf(24), T, xOf(72)-xOf(24), B-T);
-  g.fillStyle='#b9770e'; g.font='bold 11.5px Arial'; g.textAlign='center';
-  g.fillText('Carrington-scale GNSS outage band (1–3 days, RAEng 2013)', (xOf(24)+xOf(72))/2, T+16);
+  g.fillStyle='rgba(245,158,11,0.14)'; g.fillRect(xOf(24), T, xOf(72)-xOf(24), B-T);
+  g.fillStyle='#b45309'; g.font='bold 11.5px Arial'; g.textAlign='center';
+  g.fillText('Carrington-scale outage band (1–3 days)', (xOf(24)+xOf(72))/2, T+16);
 
-  [0,12,24,36,48,60,72,84,96].forEach(h=>{
-    const x=xOf(h); g.strokeStyle='#e5ebf0'; g.lineWidth=1;
-    g.beginPath(); g.moveTo(x,T); g.lineTo(x,B); g.stroke();
-    g.fillStyle='#567'; g.font='11.5px Arial'; g.textAlign='center';
-    g.fillText(h+'h', x, B+18);
-  });
-  [0,1.5,3,4.5,6].forEach(u=>{
-    const y=yOf(u); g.strokeStyle='#e5ebf0'; g.lineWidth=1;
-    g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke();
-    g.fillStyle='#567'; g.font='11.5px Arial'; g.textAlign='right';
-    g.fillText(u.toFixed(1)+' µs', L-8, y+4);
-  });
+  [0,12,24,36,48,60,72,84,96].forEach(h=>{const x=xOf(h);g.strokeStyle='#e2e8f0';g.lineWidth=1;g.beginPath();g.moveTo(x,T);g.lineTo(x,B);g.stroke();g.fillStyle='#475569';g.font='11.5px Arial';g.textAlign='center';g.fillText(h+'h',x,B+18)});
+  [0,1.5,3,4.5,6].forEach(u=>{const y=yOf(u);g.strokeStyle='#e2e8f0';g.lineWidth=1;g.beginPath();g.moveTo(L,y);g.lineTo(R,y);g.stroke();g.fillStyle='#475569';g.font='11.5px Arial';g.textAlign='right';g.fillText(u.toFixed(1)+' µs',L-8,y+4)});
 
   const yL=yOf(1.5);
-  g.strokeStyle='#c0392b'; g.lineWidth=2.5; g.setLineDash([7,4]);
-  g.beginPath(); g.moveTo(L,yL); g.lineTo(R,yL); g.stroke();
-  g.setLineDash([]);
-  g.fillStyle='#c0392b'; g.font='bold 12px Arial'; g.textAlign='right';
-  g.fillText('ITU-T G.8271 limit (±1.5 µs)', R-4, yL-6);
+  g.strokeStyle='#dc2626'; g.lineWidth=2.5; g.setLineDash([7,4]);
+  g.beginPath(); g.moveTo(L,yL); g.lineTo(R,yL); g.stroke(); g.setLineDash([]);
+  g.fillStyle='#dc2626'; g.font='bold 12px Arial'; g.textAlign='right';
+  g.fillText('5G Limit (±1.5 µs)', R-4, yL-6);
 
-  g.strokeStyle=o.col; g.lineWidth=3.5;
-  g.beginPath();
-  for(let h=0;h<=maxH;h+=0.5){
-    const u=o.driftUs(h);
-    const x=xOf(h), y=yOf(u);
-    if(h===0) g.moveTo(x,y); else g.lineTo(x,y);
-  }
+  g.strokeStyle=o.col; g.lineWidth=3.5; g.beginPath();
+  for(let h=0;h<=maxH;h+=0.5){const x=xOf(h), y=yOf(o.driftUs(h)); if(h===0)g.moveTo(x,y); else g.lineTo(x,y)}
   g.stroke();
 
   const xD=xOf(durH), uNow=o.driftUs(durH), yD=yOf(uNow);
-  g.strokeStyle='#1b2a38'; g.lineWidth=2; g.setLineDash([3,3]);
-  g.beginPath(); g.moveTo(xD,T); g.lineTo(xD,B); g.stroke();
-  g.setLineDash([]);
-
-  g.fillStyle=(uNow>1.5&&!o.synce)?'#c0392b':'#1e8449';
-  g.beginPath(); g.arc(xD, yD, 7, 0, Math.PI*2); g.fill();
+  g.strokeStyle='#0f172a'; g.lineWidth=2; g.setLineDash([3,3]); g.beginPath(); g.moveTo(xD,T); g.lineTo(xD,B); g.stroke(); g.setLineDash([]);
+  g.fillStyle=(uNow>1.5&&!o.synce)?'#dc2626':'#059669'; g.beginPath(); g.arc(xD, yD, 7, 0, Math.PI*2); g.fill();
   g.strokeStyle='#fff'; g.lineWidth=2; g.stroke();
 
-  g.fillStyle='#34495e'; g.font='bold 12px Arial'; g.textAlign='center';
-  g.fillText('Hours Without GNSS Timing', (L+R)/2, H-10);
-  g.save(); g.translate(18,(T+B)/2); g.rotate(-Math.PI/2);
-  g.fillText('Clock Drift (µs)', 0, 0); g.restore();
+  g.fillStyle='#334155'; g.font='bold 12px Arial'; g.textAlign='center'; g.fillText('Hours Without GPS Timing', (L+R)/2, H-8);
+  g.save(); g.translate(18,(T+B)/2); g.rotate(-Math.PI/2); g.fillText('Clock Drift (µs)', 0, 0); g.restore();
 
   $('durLbl').textContent=durH+' h'+(durH>=24?' ('+(durH/24).toFixed(1)+' days)':'');
   const breached=!o.synce && uNow>1.5;
-  const cls=o.synce?'v-ok':(breached?'v-bad':'v-ok');
+  const sp2=$('statusPill2');
+  if(o.synce){sp2.className='pill p-ok'; sp2.textContent='Normal — Fibre Protected';}
+  else if(breached){sp2.className='pill p-bad'; sp2.textContent='Out of Spec — Limit Broken';}
+  else{sp2.className='pill p-ok'; sp2.textContent='Normal — Absorbed by Holdover';}
   const holdStr=o.holdH<1?(Math.round(o.holdH*60)+' min'):(o.holdH.toFixed(1)+' h');
-  const title=o.synce
-    ?'PROTECTED — Fibre SyncE / PTP holds ±1.5 µs continuously'
-    :(breached
-      ?'LIMIT EXCEEDED — '+o.name+' breaches ±1.5 µs after ~'+holdStr
-      :'SURVIVES — Drift after '+durH+' h is ~'+uNow.toFixed(2)+' µs (within ±1.5 µs)');
-  $('verdictBox').innerHTML='<div class="verdict '+cls+'"><b>'+title+'</b><br><span style="font-size:13px">'+o.note+' Typical holdover range: <b>'+o.range+'</b>.</span></div>';
+  const title=o.synce?'PROTECTED — Fibre SyncE / PTP holds ±1.5 µs continuously':(breached?'OUT OF SPEC — '+o.name+' exceeds ±1.5 µs after ~'+holdStr:'SURVIVES — Drift after '+durH+' h is ~'+uNow.toFixed(2)+' µs (within limit)');
+  $('verdictBox').innerHTML='<div class="verdict '+(breached?'v-bad':'v-ok')+'"><b>'+title+'</b><br><span style="font-size:13.5px">'+o.note+' Range: <b>'+o.range+'</b>.</span></div>';
 }
 
 $('oscSel').onchange=draw2;
-$('durSl').oninput=e=>{durH=+e.target.value; presetName='Custom storm duration'; draw2()};
-document.querySelectorAll('.pre').forEach(b=>b.onclick=()=>{
-  durH=+b.dataset.h; $('durSl').value=durH; presetName=b.dataset.n; draw2();
-});
-
-$('tab1').onclick=()=>{tab=1;$('tab1').className='b on';$('tab2').className='b';$('wrap1').className='';$('wrap2').className='hide';draw1()};
-$('tab2').onclick=()=>{tab=2;$('tab2').className='b on';$('tab1').className='b';$('wrap2').className='';$('wrap1').className='hide';draw2()};
+$('durSl').oninput=e=>{durH=+e.target.value; presetName='Custom outage'; draw2()};
+document.querySelectorAll('.pre').forEach(b=>b.onclick=()=>{durH=+b.dataset.h; $('durSl').value=durH; presetName=b.dataset.n; draw2()});
+$('tab1').onclick=()=>{tab=1;$('tab1').className='btn btn-go';$('tab2').className='btn';$('wrap1').className='';$('wrap2').className='hide';draw1()};
+$('tab2').onclick=()=>{tab=2;$('tab2').className='btn btn-go';$('tab1').className='btn';$('wrap2').className='';$('wrap1').className='hide';draw2()};
 
 draw1(); updateInfo(); draw2();
-
-window.KNOB=function(dir,big){
-  if(tab===1){
-    selIdx=(selIdx+dir+PATHS.length)%PATHS.length;
-    draw1(); updateInfo();
-  } else {
-    durH=Math.max(0.5,Math.min(96,durH+dir*(big?6:1)));
-    $('durSl').value=durH; presetName='Knob-adjusted duration'; draw2();
-  }
-};
+window.KNOB=function(dir,big){if(tab===1){selIdx=(selIdx+dir+PATHS.length)%PATHS.length;draw1();updateInfo()}else{durH=Math.max(0.5,Math.min(96,durH+dir*(big?6:1)));$('durSl').value=durH;presetName='Knob-adjusted';draw2()}};
 </script><script>
-/* Knob / keyboard control. A USB rotary knob normally sends arrow keys (or + / -). F = full screen. */
 (function(){
  function fs(){var d=document;
   if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}

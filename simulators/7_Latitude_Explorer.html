@@ -1,64 +1,104 @@
-<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Multi-Latitude Storm Threshold Explorer</title>
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Cities Get Hit by a Solar Storm?</title>
 <style>*{box-sizing:border-box}
-body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef2f6;color:#1b2a38}
-h1{font-size:22px;margin:10px 16px 2px}.sub{margin:0 16px 8px;color:#456;font-size:14.5px}
-#topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 16px 0;font:13px Arial,Helvetica,sans-serif}
-#topbar a{color:#2471a3;text-decoration:none;font-weight:bold;padding:2px 8px;border:1px solid #bcc;border-radius:5px;background:#fff}
-#topbar a:hover{background:#eaf2f8}#hint{color:#6b7c8c;font-size:12px}
-#wrap{display:flex;flex-wrap:wrap;gap:14px;padding:0 16px 10px;align-items:flex-start}
-.colL{flex:1 1 640px;max-width:740px}
-.colR{flex:1 1 380px;max-width:460px}
-.card{background:#fff;border:1px solid #bcc;border-radius:6px;padding:9px 12px;margin-bottom:8px;font-size:14px;line-height:1.4}
-label{font-weight:bold;display:block;margin-top:5px;font-size:14px}
-input[type=range]{width:100%;font-size:15px}
-.btns{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
-button.b{padding:6px 10px;border:2px solid #34495e;background:#fff;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;color:#34495e}
-button.b.on{background:#34495e;color:#fff}
-button.epb-on{background:#8e44ad;border-color:#8e44ad;color:#fff}
-canvas{border:2px solid #34495e;border-radius:6px;background:#fff;display:block;max-width:100%;height:auto}
-.tag{display:inline-block;padding:1px 6px;border-radius:4px;color:#fff;font-weight:bold;font-size:11px;margin-right:4px;vertical-align:1px}
-.tm{background:#1e8449}.tp{background:#2471a3}.ti{background:#d68910}.te{background:#8e44ad}
-.kpbig{font-size:26px;font-weight:bold;font-variant-numeric:tabular-nums;color:#1b2a38}
-.pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:bold;color:#fff;vertical-align:3px;margin-left:6px}
-.epb-box{background:#f5eef8;border:1px solid #c39bd3;border-left:4px solid #8e44ad;border-radius:5px;padding:8px 10px;font-size:13.5px;margin-top:6px}
-.foot{margin:0 16px 12px;font-size:12.5px;color:#34495e;background:#fff;border:1px solid #bcc;border-radius:6px;padding:8px 11px;line-height:1.45}
-</style></head><body>
-<div id="topbar"><a href="index.html">&larr; Back to menu</a><span id="hint">Arrow keys / knob adjust Kp, F for full screen</span></div>
-<h1>Multi-Latitude Storm Threshold Explorer (17 IGS Stations, 8 Storms)</h1>
-<p class="sub">Slide storm strength <b>Kp</b> or pick a real storm to see how the auroral oval expands southwards across Europe&mdash;and why equatorial Bogot&aacute; follows sunset instead of Kp.</p>
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.45;font-size:15px}
+.page{max-width:1240px;margin:0 auto;padding:12px 14px 20px}
+#topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+#topbar a.back{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:10px;background:#fff;border:2px solid #0f172a;color:#0f172a;text-decoration:none;font-weight:700;font-size:14.5px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+#topbar a.back:hover{background:#e2e8f0}
+#hint{color:#64748b;font-size:12.5px}
+h1{font-size:clamp(20px,3vw,26px);margin:4px 0 4px;line-height:1.2;color:#0f172a}
+.sub{margin:0 0 10px;color:#475569;font-size:15px}
+.howto{background:#e0f2fe;border:1px solid #7dd3fc;border-left:5px solid #0284c7;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:14px;color:#0c4a6e}
+.howto b{color:#0369a1}
+.layout{display:flex;gap:14px;align-items:flex-start}
+.vis-col{flex:1 1 60%;min-width:0}
+.ctrl-col{flex:1 1 38%;min-width:0}
+.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(15,23,42,.05)}
+.card h2,.card h3{margin:0 0 6px;font-size:16px;color:#0f172a}
+label{font-weight:700;display:block;margin:8px 0 4px;font-size:14.5px;color:#0f172a}
+select{width:100%;min-height:44px;padding:8px 10px;border:2px solid #94a3b8;border-radius:9px;background:#fff;font-size:15px;color:#0f172a;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;background:#cbd5e1;border-radius:999px;outline:none;margin:10px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#0284c7;border:3px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.35);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#0284c7;border:3px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.35);cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:10px;border:2px solid #64748b;background:#fff;color:#0f172a;font-size:15px;font-weight:700;cursor:pointer;transition:transform .06s,filter .12s,background .12s;line-height:1.2}
+button.btn:hover{filter:brightness(.97)}
+button.btn:active{transform:translateY(1px)}
+button.btn-go{background:linear-gradient(180deg,#10b981,#059669);border-color:#047857;color:#fff;box-shadow:0 3px 10px rgba(5,150,105,.28)}
+button.btn-go:hover{filter:brightness(1.06)}
+button.btn-storm{background:linear-gradient(180deg,#f59e0b,#d97706);border-color:#b45309;color:#fff;box-shadow:0 3px 10px rgba(217,119,6,.28)}
+button.btn-storm:hover{filter:brightness(1.06)}
+button.btn-accent,button.btn.on{background:#0284c7;border-color:#0369a1;color:#fff;box-shadow:0 2px 8px rgba(2,132,199,.25)}
+button.btn-purple.on{background:#7c3aed;border-color:#6d28d9;color:#fff}
+button.btn-sm{min-height:42px;padding:7px 12px;font-size:13.5px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.p-ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.p-warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.p-bad{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.p-info{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;color:#fff;font-weight:700;font-size:11px;margin-right:5px;vertical-align:1px}
+.tm{background:#059669}.tp{background:#0284c7}.ti{background:#d97706}
+.why{background:#fffbeb;border:1px solid #fde68a;border-left:5px solid #d97706;border-radius:10px;padding:10px 12px;font-size:14px;color:#451a03}
+.foot{margin-top:4px;font-size:12.5px;color:#475569;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;line-height:1.5}
+canvas,svg.diagram{width:100%;max-width:100%;height:auto;display:block;background:#fff;border:2px solid #334155;border-radius:10px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0;flex-wrap:wrap}
+.big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:#0f172a}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:#64748b;margin-top:-4px}
+.hide{display:none!important}
+@media(max-width:820px){
+  .layout{flex-direction:column}
+  .vis-col,.ctrl-col{width:100%;flex:none}
+  #hint{display:none}
+  .btns button.btn-go,.btns button.btn-storm{flex:1 1 100%}
+  .btns button.btn-sm{flex:1 1 calc(50% - 4px)}
+}
+.epb-box{background:#f5f3ff;border:1px solid #c4b5fd;border-left:5px solid #7c3aed;border-radius:8px;padding:9px 11px;font-size:13.5px;margin-top:8px;color:#3b0764}
+</style></head><body><div class="page">
+<div id="topbar"><a class="back" href="index.html">&larr; All Simulators</a><span id="hint">Arrow keys / knob adjust storm strength, F for full screen</span></div>
+<h1>Which Cities Get Hit by a Solar Storm?</h1>
+<p class="sub">Slide <b>Storm Strength (Kp 1&ndash;9)</b> or tap a real storm from our 17-station, 8-storm study to watch GPS Signal Disturbance (ROTI) expand southwards from the Arctic toward Belfast, Dublin, and London.</p>
+<div class="howto"><b>How to use:</b> 1. Tap one of the <b>Try Storm Levels</b> presets (or drag the slider) &rarr; 2. Watch how far south the red bars reach &rarr; 3. Toggle <b>Bogot&aacute; Post-Sunset</b> to see why the equator behaves differently.</div>
 
-<div id="wrap">
-  <div class="colL">
+<div class="layout">
+  <div class="vis-col">
     <canvas id="cLat" width="720" height="390"></canvas>
-    <div style="height:10px"></div>
-    <canvas id="cLog" width="720" height="250"></canvas>
+    <canvas id="cLog" width="720" height="250" style="margin-top:10px"></canvas>
+    <div class="why" style="margin-top:10px">
+      <b>Why it matters:</b> Belfast and Morpeth sit just south of the everyday aurora zone, so moderate storms (like 22&ndash;24 Dec 2026 G2) leave GPS calm &mdash; disturbance crosses 50% only above <b>Kp50 = 7.66 (95% CI 7.36&ndash;8.02)</b>. Near the equator (Bogot&aacute;), GPS disturbance is driven by post-sunset plasma bubbles instead of auroral storms.
+    </div>
   </div>
-  <div class="colR">
+  <div class="ctrl-col">
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <span>Storm Strength</span>
-        <span><span class="kpbig" id="kpNum">7.3</span><span id="gPill" class="pill" style="background:#d68910">G3 Strong</span></span>
+      <div class="row">
+        <span style="font-weight:700">Storm Strength (Kp 1&ndash;9)</span>
+        <span id="statusPill" class="pill p-warn">G3 Strong (Kp 7.3)</span>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <span style="font-size:13.5px;color:#475569">Drag slider to test any storm</span>
+        <span class="big" id="kpNum" style="color:#0284c7">7.3</span>
       </div>
       <input id="kpSl" type="range" min="1" max="9.5" step="0.1" value="7.3">
-      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#567"><span>Kp 1 (Quiet)</span><span>Kp 5 (G1)</span><span>Kp 7 (G3)</span><span>Kp 9 (G5)</span><span>9+ (Extreme)</span></div>
-      <label>Real Storm &amp; Control Presets</label>
+      <div class="ticks"><span>Kp 1 Calm</span><span>Kp 5 G1</span><span>Kp 7 G3</span><span>Kp 9 G5</span><span>9+ Extreme</span></div>
+      <label>Try Storm Levels (Real &amp; Extreme Presets)</label>
       <div class="btns" id="presets">
-        <button class="b" data-kp="1.7" data-id="quiet">Quiet Day (2 Oct)</button>
-        <button class="b" data-kp="5.7" data-id="dec26">22&ndash;24 Dec 2026 G2</button>
-        <button class="b on" data-kp="7.3" data-id="oct26">10 Oct 2026 G3</button>
-        <button class="b" data-kp="8.3" data-id="oct24">Oct 2024 G4</button>
-        <button class="b" data-kp="9.0" data-id="may24">May 2024 G5</button>
-        <button class="b" data-kp="9.5" data-id="carr">Carrington-Scale</button>
+        <button class="btn btn-sm" data-kp="1.7" data-id="quiet">Calm Day (2 Oct)</button>
+        <button class="btn btn-sm" data-kp="5.7" data-id="dec26">Dec 2026 G2</button>
+        <button class="btn btn-sm on" data-kp="7.3" data-id="oct26">10 Oct 2026 G3</button>
+        <button class="btn btn-sm" data-kp="8.3" data-id="oct24">Oct 2024 G4</button>
+        <button class="btn btn-sm" data-kp="9.0" data-id="may24">May 2024 G5</button>
+        <button class="btn btn-sm btn-storm" data-kp="9.5" data-id="carr">Carrington-Scale</button>
       </div>
     </div>
 
     <div class="card" id="stormCard"></div>
 
     <div class="card">
-      <b>Equatorial Control: Bogot&aacute; (13.8&deg; geomag)</b> <span class="tag tm">MEASURED</span>
+      <h3>Equatorial Control: Bogot&aacute; (13.8&deg; geomag) <span class="tag tm">MEASURED</span></h3>
       <div class="btns" style="margin-top:6px">
-        <button id="epbDay" class="b on">Daytime (quiet)</button>
-        <button id="epbNight" class="b">Post-Sunset (19:00&ndash;22:00 LT)</button>
+        <button id="epbDay" class="btn btn-sm on">Daytime (Calm)</button>
+        <button id="epbNight" class="btn btn-sm btn-purple">Post-Sunset (19:00&ndash;22:00 LT)</button>
       </div>
       <div class="epb-box" id="epbText"></div>
     </div>
@@ -66,231 +106,154 @@ canvas{border:2px solid #34495e;border-radius:6px;background:#fff;display:block;
 </div>
 
 <div class="foot">
-  <span class="tag tm">MEASURED</span>17-station IGS archive across 8 storms (Apr 2023&ndash;Oct 2026; 30-s RINEX, 20&deg; mask, disturbed = ROTI &gt; 0.5 TECU/min; disturbed 3-h block = &gt;2% of windows). Morpeth (57.2&deg; geomag, twin for Belfast 57.3&deg; geomag / 54.6&deg;N): <b>Kp50 = 7.66 (95% CI 7.36&ndash;8.02)</b>; Troms&oslash; <b>1.71 (1.11&ndash;2.42)</b>; Kiruna <b>2.24</b>; Brussels <b>8.41</b>; Herstmonceux/London <b>8.79</b>. Belfast station logged ceiling: <b>Kp 7.33</b> (10 Oct 2026 G3).
-  <span class="tag ti">ILLUSTRATIVE</span>Dublin (~56.0&deg; geomag) is interpolated between Morpeth (57.2&deg;) and Herstmonceux (53.8&deg;); Carrington-scale (Kp 9+) represents an illustrative extreme auroral oval expansion beyond the measured Kp 9.0 May 2024 G5 storm.
+  <span class="tag tm">MEASURED</span>17-station IGS archive across 8 storms (Apr 2023&ndash;Oct 2026; 30-s RINEX, 20&deg; mask, disturbed = ROTI &gt; 0.5 TECU/min; disturbed 3-h block = &gt;2% of windows). Morpeth (57.2&deg; geomag, twin for Belfast 57.3&deg; geomag / 54.6&deg;N): <b>Kp50 = 7.66 (95% CI 7.36&ndash;8.02)</b>; Troms&oslash; <b>1.71 (1.11&ndash;2.42)</b>; Kiruna <b>2.24</b>; Brussels <b>8.41</b>; Herstmonceux/London <b>8.79</b>. Belfast logged ceiling: <b>Kp 7.33</b> (10 Oct 2026 G3).
+  <span class="tag ti">ILLUSTRATIVE</span>Dublin (~56.0&deg; geomag) is interpolated between Morpeth and Herstmonceux; Carrington-scale (Kp 9+) illustrates extreme auroral expansion beyond May 2024 G5 (Kp 9.0).
 </div>
-
+</div>
 <script>
 const $=id=>document.getElementById(id);
 let kp=7.3, presetId='oct26', epbPostSunset=false;
-
-// Logistic model: P(disturbed 3h block) = 1 / (1 + exp(-slope*(kp - kp50)))
-// Exact Morpeth fit: B0=-13.100709, B1=1.709588 => Kp50 = 7.663, 95% CI 7.36-8.02
 const SLOPE_MORP=1.7095880931985559;
 const pLog=(k,kp50,sl)=>1/(1+Math.exp(-(sl||SLOPE_MORP)*(k-kp50)));
 
 const STATIONS=[
-  {name:'Tromsø (Arctic)', geomag:67.5, kp50:1.71, ci:'1.11–2.42', sl:1.35, kind:'MEASURED',
-   oct26:'55% eve / 28.0% day', oct24:'48.3%', may24:'51.0%', note:'Inside auroral oval even at modest Kp.'},
-  {name:'Kiruna (Sub-Arctic)', geomag:65.4, kp50:2.24, ci:'measured', sl:1.4, kind:'MEASURED',
-   oct26:'High auroral', oct24:'Severe', may24:'Severe', note:'Frequent auroral scintillation.'},
-  {name:'Morpeth / Belfast', geomag:57.3, kp50:7.66, ci:'7.36–8.02', sl:SLOPE_MORP, kind:'MEASURED', hi:true,
-   oct26:'2.5% eve / 0.8% day', oct24:'13.6%', may24:'17.5%', note:'Belfast ceiling Kp 7.33; 18:00 UTC peak 10.6% > 0.5.'},
-  {name:'Dublin (RDS)', geomag:56.0, kp50:8.05, ci:'interp.', sl:1.7, kind:'ILLUSTRATIVE',
-   oct26:'Near-quiet', oct24:'Moderate', may24:'Disturbed', note:'Just south of Belfast’s magnetic latitude.'},
-  {name:'London / Herstmonceux', geomag:53.8, kp50:8.79, ci:'measured', sl:1.7, kind:'MEASURED',
-   oct26:'Quiet', oct24:'Low', may24:'Disturbed', note:'Needs G4–G5 for frequent disturbance.'},
-  {name:'Brussels', geomag:53.5, kp50:8.41, ci:'measured', sl:1.7, kind:'MEASURED',
-   oct26:'Quiet', oct24:'Low', may24:'3.2% max', note:'Mid-latitude control station.'},
-  {name:'Bogotá (Equatorial)', geomag:13.8, kp50:null, ci:'Post-sunset EPB', sl:0, kind:'MEASURED', eq:true,
-   oct26:'+62.9 pp (00–03 UTC)', oct24:'EPB-driven', may24:'EPB-driven', note:'Driven by post-sunset plasma bubbles, not auroral Kp.'}
+  {name:'Tromsø (Arctic)', geomag:67.5, kp50:1.71, sl:1.35},
+  {name:'Kiruna (Sub-Arctic)', geomag:65.4, kp50:2.24, sl:1.4},
+  {name:'Morpeth / Belfast', geomag:57.3, kp50:7.66, sl:SLOPE_MORP, hi:true},
+  {name:'Dublin (RDS)', geomag:56.0, kp50:8.05, sl:1.7},
+  {name:'London / Herstmonceux', geomag:53.8, kp50:8.79, sl:1.7},
+  {name:'Brussels', geomag:53.5, kp50:8.41, sl:1.7},
+  {name:'Bogotá (Equatorial)', geomag:13.8, kp50:null, sl:0, eq:true}
 ];
 
 const PRESETS={
-  quiet:{t:'Quiet Day (2 Oct 2026, Kp 1.7)', tag:'MEASURED',
-    d:'Baseline quiet geomagnetic weather. Tromsø still sees occasional auroral activity (~15.3% in evening windows), while Morpeth/Belfast, Dublin, and London remain undisturbed (0% at Morpeth).'},
+  quiet:{t:'Calm Day (2 Oct 2026, Kp 1.7)', tag:'MEASURED',
+    d:'Quiet baseline weather. Arctic Tromsø still sees routine auroral patches (~15.3% in evening windows), while Belfast/Morpeth, Dublin, and London stay completely clear (0% at Morpeth).'},
   dec26:{t:'22–24 Dec 2026 G2 Storm (Kp 5.7)', tag:'MEASURED',
-    d:'Recent moderate storm logged live by the Belfast station right before YSTE 2027. Well below Morpeth Kp50 = 7.66 (7.36–8.02), confirming moderate G1–G2 storms do not push the auroral oval over Northern Ireland.'},
+    d:'Recent moderate storm logged live in Belfast right before YSTE 2027. Well below Morpeth Kp50 = 7.66 (7.36–8.02), confirming moderate G1–G2 storms do not disrupt mid-latitude GPS.'},
   oct26:{t:'10 Oct 2026 G3 Storm (Kp 7.33 — Belfast Ceiling)', tag:'MEASURED',
-    d:'Strongest storm logged at Belfast (Dst = −95 nT, wind 904 km/s, Bz = −28.9 nT). Tromsø jumped to <b>55% eve / 28.0% full day</b>; Morpeth only <b>2.5% eve / 0.8% full day</b>; Belfast peak hour 18:00 UTC median ROTI <b>0.086 → 0.207 TECU/min (10.6% &gt; 0.5)</b>. LEO broadband stayed at <b>31.5 vs 32.0 ms</b>, zero outages.'},
+    d:'Strongest storm logged at Belfast (Dst = −95 nT, solar wind 904 km/s, Bz = −28.9 nT). Tromsø jumped to <b>55% eve / 28.0% full day</b>; Morpeth only <b>2.5% eve / 0.8% full day</b>; Belfast peak hour 18:00 UTC ROTI <b>0.086 → 0.207 TECU/min (10.6% &gt; 0.5)</b>. Satellite internet stayed at <b>31.5 vs 32.0 ms</b>, zero outages.'},
   oct24:{t:'Oct 2024 G4 Severe Storm (Kp 8.3)', tag:'MEASURED',
-    d:'Crossed Morpeth Kp50 = 7.66: Morpeth reached <b>13.6%</b> disturbed windows and Tromsø reached <b>48.3%</b>. US satellite aviation vertical guidance was lost for ~16 hours (STCE).'},
+    d:'Crossed Morpeth Kp50 = 7.66: Morpeth reached <b>13.6%</b> disturbed windows and Tromsø reached <b>48.3%</b>. US satellite aviation guidance lost vertical guidance for ~16 hours (STCE).'},
   may24:{t:'May 2024 G5 Extreme Storm (Kp 9.0, Dst = −406 nT)', tag:'MEASURED',
-    d:'Strongest storm in our 8-storm IGS archive: Morpeth reached <b>17.5%</b> and Tromsø <b>51.0%</b> (across all 8 storms Tromsø spanned <b>28.0–61.3%</b>, peaking at 61.3% in Nov 2025 G4). Real RTK farm tractors stopped or drifted off course (NASA 2025).'},
+    d:'Strongest storm in our 8-storm archive: Morpeth reached <b>17.5%</b> and Tromsø <b>51.0%</b> (28.0–61.3% across all 8 storms, peaking at 61.3% in Nov 2025 G4). Real GPS-guided farm tractors stopped or veered off course (NASA 2025).'},
   carr:{t:'Carrington-Scale Extreme (Kp 9+)', tag:'ILLUSTRATIVE',
-    d:'Illustrative extreme scenario beyond our measured Kp 9.0 ceiling. The auroral oval pushes well south of Belfast, Dublin, and London. Multi-day GNSS disruption (1–3 days, RAEng 2013) would outlast standard 3–15 h OCXO holdover at rural/LEO-backhauled 5G masts.'}
+    d:'Illustrative extreme scenario beyond our measured Kp 9.0 ceiling. The aurora pushes well south of Belfast, Dublin, and London. Multi-day GPS loss (1–3 days, RAEng 2013) would outlast standard 3–15 h backup clocks at rural 5G masts.'}
 };
 
 function gInfo(k){
-  if(k>9.1) return ['G5+ Extreme','#78281f'];
-  if(k>=9) return ['G5 Extreme','#c0392b'];
-  if(k>=8) return ['G4 Severe','#cb4335'];
-  if(k>=7) return ['G3 Strong','#d68910'];
-  if(k>=6) return ['G2 Moderate','#b9770e'];
-  if(k>=5) return ['G1 Minor','#2471a3'];
-  return ['Quiet','#1e8449'];
+  if(k>9.1) return ['Out of Spec — Carrington-Scale','p-bad'];
+  if(k>=9) return ['Out of Spec — G5 Extreme','p-bad'];
+  if(k>=8) return ['Out of Spec — G4 Severe','p-bad'];
+  if(k>=7) return ['Warning — G3 Strong','p-warn'];
+  if(k>=6) return ['Normal — G2 Moderate','p-ok'];
+  if(k>=5) return ['Normal — G1 Minor','p-ok'];
+  return ['Normal — Calm Weather','p-ok'];
 }
 
 function drawLat(){
   const cv=$('cLat'), g=cv.getContext('2d'), W=cv.width, H=cv.height;
-  g.clearRect(0,0,W,H);
-  g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
-  const L=200, R=W-110, T=54, B=H-32;
+  g.clearRect(0,0,W,H); g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
+  const L=200, R=W-108, T=54, B=H-32;
+  g.fillStyle='#0f172a'; g.font='bold 15px Arial'; g.textAlign='left';
+  g.fillText('Chance of GPS Signal Disturbance by Latitude (Kp '+(kp>9.1?'9+':kp.toFixed(1))+')', 16, 24);
+  g.fillStyle='#475569'; g.font='12.5px Arial';
+  g.fillText('Red = high risk (≥50% of 3-hour blocks disturbed). Purple = Post-sunset equatorial bubbles.', 16, 42);
 
-  g.fillStyle='#1b2a38'; g.font='bold 15px Arial'; g.textAlign='left';
-  g.fillText('Chance of Disturbed 3-Hour GNSS Block by Geomagnetic Latitude (Kp '+(kp>9.1?'9+':kp.toFixed(1))+')', 16, 24);
-  g.fillStyle='#567'; g.font='12.5px Arial';
-  g.fillText('Auroral oval pushes south as Kp increases. Red = high disturbance risk (≥50%); Purple = Equatorial Plasma Bubbles.', 16, 42);
-
-  // 0%, 50%, 100% grid
   [0,25,50,75,100].forEach(pct=>{
     const x=L+(R-L)*(pct/100);
-    g.strokeStyle=pct===50?'#c0392b':'#e4ebf1';
-    g.lineWidth=pct===50?1.8:1;
+    g.strokeStyle=pct===50?'#dc2626':'#e2e8f0'; g.lineWidth=pct===50?1.8:1;
     if(pct===50) g.setLineDash([5,4]);
-    g.beginPath(); g.moveTo(x,T); g.lineTo(x,B); g.stroke();
-    g.setLineDash([]);
-    g.fillStyle=pct===50?'#c0392b':'#567'; g.font=(pct===50?'bold ':'')+'11.5px Arial'; g.textAlign='center';
+    g.beginPath(); g.moveTo(x,T); g.lineTo(x,B); g.stroke(); g.setLineDash([]);
+    g.fillStyle=pct===50?'#dc2626':'#475569'; g.font=(pct===50?'bold ':'')+'11.5px Arial'; g.textAlign='center';
     g.fillText(pct+'%', x, B+18);
   });
 
   const rowH=(B-T)/STATIONS.length;
   STATIONS.forEach((s,i)=>{
     const y=T+i*rowH+7, bh=rowH-14;
-    if(s.hi){
-      g.fillStyle='#eef5fc'; g.fillRect(6, y-4, W-12, bh+8);
-      g.strokeStyle='#2471a3'; g.lineWidth=1.5; g.strokeRect(6, y-4, W-12, bh+8);
-    }
-    g.fillStyle='#1b2a38'; g.font=(s.hi?'bold ':'')+'13px Arial'; g.textAlign='right';
+    if(s.hi){g.fillStyle='#e0f2fe'; g.fillRect(6, y-4, W-12, bh+8); g.strokeStyle='#0284c7'; g.lineWidth=1.6; g.strokeRect(6, y-4, W-12, bh+8);}
+    g.fillStyle='#0f172a'; g.font=(s.hi?'bold ':'')+'13px Arial'; g.textAlign='right';
     g.fillText(s.name, L-10, y+bh/2-1);
-    g.fillStyle='#567'; g.font='11px Arial';
+    g.fillStyle='#475569'; g.font='11px Arial';
     g.fillText(s.geomag.toFixed(1)+'° geomag'+(s.kp50?' · Kp50 '+s.kp50.toFixed(2):''), L-10, y+bh/2+12);
 
-    let pct=0, col='#1e8449', lbl='';
-    if(s.eq){
-      pct=epbPostSunset?63:4;
-      col=epbPostSunset?'#8e44ad':'#7f8c8d';
-      lbl=epbPostSunset?'+62.9 pp (EPB!)':'Quiet (daytime)';
-    } else {
-      pct=100*pLog(kp, s.kp50, s.sl);
-      col=pct>=50?'#c0392b':(pct>=15?'#d68910':'#1e8449');
-      lbl=Math.round(pct)+'%';
-    }
+    let pct=0, col='#059669', lbl='';
+    if(s.eq){pct=epbPostSunset?63:4; col=epbPostSunset?'#7c3aed':'#94a3b8'; lbl=epbPostSunset?'+62.9 pp (Bubbles!)':'Calm (daytime)';}
+    else{pct=100*pLog(kp, s.kp50, s.sl); col=pct>=50?'#dc2626':(pct>=15?'#d97706':'#059669'); lbl=Math.round(pct)+'%';}
     const bw=Math.max(4, (R-L)*(pct/100));
-    g.fillStyle=col;
-    g.fillRect(L, y, bw, bh);
-    g.fillStyle='#1b2a38'; g.font='bold 12px Arial'; g.textAlign='left';
-    g.fillText(lbl, L+bw+7, y+bh/2+4);
+    g.fillStyle=col; g.fillRect(L, y, bw, bh);
+    g.fillStyle='#0f172a'; g.font='bold 12px Arial'; g.textAlign='left'; g.fillText(lbl, L+bw+7, y+bh/2+4);
   });
 }
 
 function drawLog(){
   const cv=$('cLog'), g=cv.getContext('2d'), W=cv.width, H=cv.height;
-  g.clearRect(0,0,W,H);
-  g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
+  g.clearRect(0,0,W,H); g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
   const L=64, R=W-28, T=44, B=H-38;
-  const xOf=k=>L+(R-L)*((k-1)/8.5);
-  const yOf=p=>B-(B-T)*p;
+  const xOf=k=>L+(R-L)*((k-1)/8.5), yOf=p=>B-(B-T)*p;
 
-  g.fillStyle='#1b2a38'; g.font='bold 14.5px Arial'; g.textAlign='left';
-  g.fillText('Morpeth / Belfast Logistic Storm Curve: Kp50 = 7.66 (95% CI 7.36–8.02)', 16, 22);
-  g.fillStyle='#567'; g.font='12px Arial';
-  g.fillText('Shaded band = 95% confidence interval for Kp50. Dashed green = Belfast station ceiling (Kp 7.33, 10 Oct 2026 G3).', 16, 37);
+  g.fillStyle='#0f172a'; g.font='bold 14.5px Arial'; g.textAlign='left';
+  g.fillText('Belfast / Morpeth Storm Threshold Curve: Kp50 = 7.66 (95% CI 7.36–8.02)', 16, 22);
+  g.fillStyle='#475569'; g.font='12px Arial';
+  g.fillText('Shaded band = 95% confidence interval. Green line = strongest storm logged at Belfast (Kp 7.33).', 16, 37);
 
-  // Grid
-  [1,2,3,4,5,6,7,8,9].forEach(k=>{
-    const x=xOf(k); g.strokeStyle='#e8edf2'; g.lineWidth=1;
-    g.beginPath(); g.moveTo(x,T); g.lineTo(x,B); g.stroke();
-    g.fillStyle='#567'; g.font='11px Arial'; g.textAlign='center';
-    g.fillText('Kp '+k, x, B+16);
-  });
-  [0,0.25,0.5,0.75,1].forEach(p=>{
-    const y=yOf(p); g.strokeStyle=p===0.5?'#d5dfe8':'#eef2f6'; g.lineWidth=1;
-    g.beginPath(); g.moveTo(L,y); g.lineTo(R,y); g.stroke();
-    g.fillStyle='#567'; g.font='11px Arial'; g.textAlign='right';
-    g.fillText(Math.round(p*100)+'%', L-8, y+4);
-  });
+  [1,2,3,4,5,6,7,8,9].forEach(k=>{const x=xOf(k);g.strokeStyle='#e2e8f0';g.lineWidth=1;g.beginPath();g.moveTo(x,T);g.lineTo(x,B);g.stroke();g.fillStyle='#475569';g.font='11px Arial';g.textAlign='center';g.fillText('Kp '+k,x,B+16)});
+  [0,0.25,0.5,0.75,1].forEach(p=>{const y=yOf(p);g.strokeStyle=p===0.5?'#cbd5e1':'#f1f5f9';g.lineWidth=1;g.beginPath();g.moveTo(L,y);g.lineTo(R,y);g.stroke();g.fillStyle='#475569';g.font='11px Arial';g.textAlign='right';g.fillText(Math.round(p*100)+'%',L-8,y+4)});
 
-  // 95% CI band (Kp50 from 7.36 to 8.02)
-  g.fillStyle='rgba(36,113,163,0.18)';
-  g.beginPath();
-  for(let k=1;k<=9.5;k+=0.1){
-    const x=xOf(k), y=yOf(pLog(k,7.36,SLOPE_MORP));
-    if(k===1) g.moveTo(x,y); else g.lineTo(x,y);
-  }
-  for(let k=9.5;k>=1;k-=0.1){
-    g.lineTo(xOf(k), yOf(pLog(k,8.02,SLOPE_MORP)));
-  }
+  g.fillStyle='rgba(2,132,199,0.18)'; g.beginPath();
+  for(let k=1;k<=9.5;k+=0.1){const x=xOf(k),y=yOf(pLog(k,7.36,SLOPE_MORP));if(k===1)g.moveTo(x,y);else g.lineTo(x,y)}
+  for(let k=9.5;k>=1;k-=0.1){g.lineTo(xOf(k),yOf(pLog(k,8.02,SLOPE_MORP)))}
   g.closePath(); g.fill();
 
-  // Belfast ceiling Kp 7.33
   const xCeil=xOf(7.33);
-  g.strokeStyle='#1e8449'; g.lineWidth=2; g.setLineDash([5,3]);
-  g.beginPath(); g.moveTo(xCeil,T); g.lineTo(xCeil,B); g.stroke();
-  g.setLineDash([]);
-  g.fillStyle='#1e8449'; g.font='bold 11px Arial'; g.textAlign='right';
-  g.fillText('Belfast ceiling (Kp 7.33)', xCeil-5, T+14);
+  g.strokeStyle='#059669'; g.lineWidth=2; g.setLineDash([5,3]); g.beginPath(); g.moveTo(xCeil,T); g.lineTo(xCeil,B); g.stroke(); g.setLineDash([]);
+  g.fillStyle='#059669'; g.font='bold 11px Arial'; g.textAlign='right'; g.fillText('Belfast ceiling (Kp 7.33)', xCeil-5, T+14);
 
-  // Kp50 = 7.66 vertical tick
   const x50=xOf(7.66);
-  g.strokeStyle='#c0392b'; g.lineWidth=1.6; g.setLineDash([3,3]);
-  g.beginPath(); g.moveTo(x50,yOf(0.5)); g.lineTo(x50,B); g.stroke();
-  g.setLineDash([]);
-  g.fillStyle='#c0392b'; g.font='bold 11px Arial'; g.textAlign='left';
-  g.fillText('Kp50 = 7.66', x50+6, B-8);
+  g.strokeStyle='#dc2626'; g.lineWidth=1.6; g.setLineDash([3,3]); g.beginPath(); g.moveTo(x50,yOf(0.5)); g.lineTo(x50,B); g.stroke(); g.setLineDash([]);
+  g.fillStyle='#dc2626'; g.font='bold 11px Arial'; g.textAlign='left'; g.fillText('Kp50 = 7.66', x50+6, B-8);
 
-  // Main logistic curve
-  g.strokeStyle='#1b4f72'; g.lineWidth=3;
-  g.beginPath();
-  for(let k=1;k<=9.5;k+=0.05){
-    const x=xOf(k), y=yOf(pLog(k,7.663,SLOPE_MORP));
-    if(k===1) g.moveTo(x,y); else g.lineTo(x,y);
-  }
+  g.strokeStyle='#0369a1'; g.lineWidth=3; g.beginPath();
+  for(let k=1;k<=9.5;k+=0.05){const x=xOf(k),y=yOf(pLog(k,7.663,SLOPE_MORP));if(k===1)g.moveTo(x,y);else g.lineTo(x,y)}
   g.stroke();
 
-  // Live cursor dot
-  const pNow=pLog(kp,7.663,SLOPE_MORP);
-  const cx=xOf(kp), cy=yOf(pNow);
-  g.fillStyle='#c0392b'; g.beginPath(); g.arc(cx,cy,6.5,0,Math.PI*2); g.fill();
-  g.strokeStyle='#fff'; g.lineWidth=2; g.stroke();
-  g.fillStyle='#1b2a38'; g.font='bold 11.5px Arial'; const onLeft=kp>=6.5;
-  g.textAlign=onLeft?'right':'left';
-  g.fillText('Now: '+Math.round(pNow*100)+'%', cx+(onLeft?-10:10), Math.max(T+18, cy-8));
+  const pNow=pLog(kp,7.663,SLOPE_MORP), cx=xOf(kp), cy=yOf(pNow);
+  g.fillStyle='#dc2626'; g.beginPath(); g.arc(cx,cy,6.5,0,Math.PI*2); g.fill(); g.strokeStyle='#fff'; g.lineWidth=2; g.stroke();
+  g.fillStyle='#0f172a'; g.font='bold 11.5px Arial'; const onLeft=kp>=6.5;
+  g.textAlign=onLeft?'right':'left'; g.fillText('Now: '+Math.round(pNow*100)+'%', cx+(onLeft?-10:10), Math.max(T+18, cy-8));
 }
 
 function updateUI(){
   $('kpNum').textContent=kp>9.1?'9+':kp.toFixed(1);
   const gi=gInfo(kp);
-  $('gPill').textContent=gi[0]; $('gPill').style.background=gi[1];
+  $('statusPill').textContent=gi[0]; $('statusPill').className='pill '+gi[1];
   const pre=PRESETS[presetId];
   if(pre){
     const tcls=pre.tag==='MEASURED'?'tm':'ti';
-    $('stormCard').innerHTML='<div style="font-weight:bold;font-size:15px">'+pre.t+' <span class="tag '+tcls+'">'+pre.tag+'</span></div><p style="margin:6px 0 0;font-size:13.5px">'+pre.d+'</p>';
+    $('stormCard').innerHTML='<h3>'+pre.t+' <span class="tag '+tcls+'">'+pre.tag+'</span></h3><p style="margin:6px 0 0;font-size:13.5px;color:#334155">'+pre.d+'</p>';
   } else {
-    const pM=Math.round(100*pLog(kp,7.663,SLOPE_MORP));
-    const pT=Math.round(100*pLog(kp,1.71,1.35));
-    $('stormCard').innerHTML='<div style="font-weight:bold;font-size:15px">Custom Kp '+kp.toFixed(1)+' ('+gi[0]+') <span class="tag tm">MEASURED FIT</span></div><p style="margin:6px 0 0;font-size:13.5px">At Kp '+kp.toFixed(1)+', disturbance probability is <b>'+pT+'%</b> at Tromsø (67.5° geomag) vs <b>'+pM+'%</b> at Morpeth/Belfast (57.3° geomag, Kp50 = 7.66 [7.36–8.02]).</p>';
+    const pM=Math.round(100*pLog(kp,7.663,SLOPE_MORP)), pT=Math.round(100*pLog(kp,1.71,1.35));
+    $('stormCard').innerHTML='<h3>Custom Storm Kp '+kp.toFixed(1)+' <span class="tag tm">MEASURED FIT</span></h3><p style="margin:6px 0 0;font-size:13.5px;color:#334155">At Kp '+kp.toFixed(1)+', GPS disturbance chance is <b>'+pT+'%</b> in Arctic Tromsø vs <b>'+pM+'%</b> at Belfast/Morpeth (Kp50 = 7.66 [7.36–8.02]).</p>';
   }
   $('epbText').innerHTML=epbPostSunset
-    ?'<b>Post-sunset Equatorial Plasma Bubbles active!</b> On 10 Oct 2026, Bogotá jumped by <b>+62.9 percentage points</b> (14 disturbed windows at 00:00–03:00 UTC = 19:00–22:00 local)&mdash;<i>hours before the geomagnetic storm even started</i>. Equatorial scintillation tracks local sunset, not auroral Kp.'
-    :'<b>Daytime at Bogotá (13.8&deg; geomag):</b> Calm regardless of auroral Kp. Click <i>Post-Sunset</i> to see why equatorial GNSS scintillation follows local evening plasma bubbles instead of geomagnetic storms.';
+    ?'<b>Post-sunset Equatorial Plasma Bubbles active!</b> On 10 Oct 2026, Bogotá jumped by <b>+62.9 percentage points</b> (14 disturbed windows at 00:00–03:00 UTC = 19:00–22:00 local) &mdash; <i>before the geomagnetic storm even started</i>.'
+    :'<b>Daytime at Bogotá (13.8&deg; geomag):</b> Calm regardless of auroral storm strength. Tap <b>Post-Sunset</b> to see how equatorial GPS disturbances follow local sunset instead of Kp.';
   drawLat(); drawLog();
 }
 
-$('kpSl').oninput=e=>{
-  kp=+e.target.value; presetId=null;
-  document.querySelectorAll('#presets button').forEach(b=>b.className='b');
-  updateUI();
-};
+$('kpSl').oninput=e=>{kp=+e.target.value; presetId=null; document.querySelectorAll('#presets button').forEach(b=>b.className='btn btn-sm'+(b.dataset.id==='carr'?' btn-storm':'')); updateUI()};
 document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{
   kp=+b.dataset.kp; presetId=b.dataset.id; $('kpSl').value=kp;
-  document.querySelectorAll('#presets button').forEach(x=>x.className='b');
-  b.className='b on';
-  updateUI();
+  document.querySelectorAll('#presets button').forEach(x=>x.className='btn btn-sm'+(x.dataset.id==='carr'?' btn-storm':''));
+  b.className='btn btn-sm on'; updateUI();
 });
-$('epbDay').onclick=()=>{epbPostSunset=false;$('epbDay').className='b on';$('epbNight').className='b';updateUI()};
-$('epbNight').onclick=()=>{epbPostSunset=true;$('epbNight').className='b epb-on';$('epbDay').className='b';updateUI()};
+$('epbDay').onclick=()=>{epbPostSunset=false;$('epbDay').className='btn btn-sm on';$('epbNight').className='btn btn-sm btn-purple';updateUI()};
+$('epbNight').onclick=()=>{epbPostSunset=true;$('epbNight').className='btn btn-sm btn-purple on';$('epbDay').className='btn btn-sm';updateUI()};
 
 updateUI();
-
-window.KNOB=function(dir,big){
-  kp=Math.round(Math.max(1,Math.min(9.5,kp+dir*(big?0.5:0.1)))*10)/10;
-  presetId=null; $('kpSl').value=kp;
-  document.querySelectorAll('#presets button').forEach(b=>b.className='b');
-  updateUI();
-};
+window.KNOB=function(dir,big){kp=Math.round(Math.max(1,Math.min(9.5,kp+dir*(big?0.5:0.1)))*10)/10;presetId=null;$('kpSl').value=kp;document.querySelectorAll('#presets button').forEach(b=>b.className='btn btn-sm'+(b.dataset.id==='carr'?' btn-storm':''));updateUI()};
 </script><script>
-/* Knob / keyboard control. A USB rotary knob normally sends arrow keys (or + / -). F = full screen. */
 (function(){
  function fs(){var d=document;
   if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}

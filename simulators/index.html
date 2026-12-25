@@ -1,85 +1,148 @@
 <!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Space Weather as a Common-Mode Threat &mdash; Interactive Simulators</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Weather Interactive Simulators</title>
 <style>
 *{box-sizing:border-box}
-html,body{min-height:100%}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0f1d2b;color:#eef2f6;display:flex;flex-direction:column;min-height:100vh}
-header{padding:2.6vh 4vw 1.2vh;text-align:center}
-h1{margin:0;font-size:clamp(24px,3.2vw,42px);line-height:1.15}
-.sub{margin:1vh auto 0;max-width:960px;color:#b8c7d6;font-size:clamp(14px,1.55vw,19px);line-height:1.35}
-.thesis{margin:1.2vh auto 0;max-width:900px;background:#162b42;border:1px solid #355d87;border-left:4px solid #2ecc71;border-radius:8px;padding:8px 14px;color:#d8f3e3;font-size:clamp(13px,1.3vw,16px)}
-main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:16px;padding:2vh 4vw;align-content:center;max-width:1440px;width:100%;margin:0 auto}
-a.demo{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:16px 20px;border-radius:12px;background:#1a324d;border:2px solid #3a6694;color:#fff;text-decoration:none;transition:transform .08s,background .08s,border-color .08s}
-a.demo.new{background:#183a47;border-color:#2ea885}
-a.demo:hover,a.demo:focus{background:#23466b;border-color:#85c1e9;outline:none;transform:translateY(-2px)}
-a.demo.new:hover,a.demo.new:focus{background:#1f4c5c;border-color:#58d68d}
-a.demo .n{font-size:clamp(18px,2vw,24px);font-weight:bold;display:flex;align-items:center;gap:10px}
-a.demo .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#7fb3e6;color:#0f1d2b;font-size:16px;flex-shrink:0}
-a.demo.new .num{background:#58d68d}
-a.demo .d{font-size:14.5px;color:#d3deea;line-height:1.38}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-.tg{font-size:11px;font-weight:bold;padding:2px 7px;border-radius:4px;letter-spacing:.03em}
-.tm{background:#1e8449;color:#fff}.ti{background:#2471a3;color:#fff}.to{background:#4a6075;color:#eef2f6}.tn{background:#d68910;color:#fff}
-footer{padding:1.2vh 4vw 2vh;text-align:center;color:#8fa0b2;font-size:13px}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;background:#0f172a;color:#f8fafc;min-height:100vh;display:flex;flex-direction:column}
+header{padding:24px 16px 14px;text-align:center;max-width:1040px;margin:0 auto;width:100%}
+h1{margin:0;font-size:clamp(24px,4vw,42px);line-height:1.15;letter-spacing:-.01em}
+.sub{margin:10px auto 0;max-width:780px;color:#cbd5e1;font-size:clamp(15px,2vw,18px);line-height:1.45}
+.thesis{margin:14px auto 0;max-width:860px;background:#1e293b;border:1px solid #334155;border-left:5px solid #10b981;border-radius:10px;padding:11px 16px;color:#d1fae5;font-size:clamp(14px,1.7vw,16px);line-height:1.4}
+.howto{margin:12px auto 0;max-width:860px;color:#94a3b8;font-size:14px}
+main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;padding:14px 16px 26px;max-width:1280px;width:100%;margin:0 auto;align-content:start}
+.card{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:18px;border-radius:14px;background:#1e293b;border:2px solid #334155;color:#f8fafc;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+.card.featured{border-color:#f59e0b;background:linear-gradient(180deg,#1e293b,#1f2a3c)}
+.card.newcard{border-color:#10b981}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#38bdf8;color:#0f172a;font-weight:800;font-size:15px;flex-shrink:0}
+.card.featured .num{background:#fbbf24}
+.card.newcard .num{background:#34d399}
+.title-row{display:flex;align-items:center;gap:10px}
+.card h2{margin:0;font-size:19px;line-height:1.25;color:#fff}
+.hook{margin:0;font-size:14.5px;color:#cbd5e1;line-height:1.45}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.bg{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;letter-spacing:.02em}
+.b-start{background:#f59e0b;color:#0f172a}
+.b-new{background:#10b981;color:#0f172a}
+.b-real{background:#0284c7;color:#fff}
+.b-off{background:#334155;color:#e2e8f0}
+a.open{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;padding:11px 16px;border-radius:10px;background:linear-gradient(180deg,#10b981,#059669);border:2px solid #34d399;color:#fff;text-decoration:none;font-size:15.5px;font-weight:800;box-shadow:0 3px 10px rgba(16,185,129,.28);transition:transform .06s,filter .12s}
+.card.featured a.open{background:linear-gradient(180deg,#f59e0b,#d97706);border-color:#fcd34d;color:#0f172a;box-shadow:0 3px 10px rgba(245,158,11,.3)}
+a.open:hover,a.open:focus{filter:brightness(1.08);outline:none;transform:translateY(-1px)}
+footer{padding:14px 16px 22px;text-align:center;color:#94a3b8;font-size:13px;border-top:1px solid #1e293b}
 </style></head><body>
 <header>
-  <h1>Space Weather as a Common-Mode Threat</h1>
-  <p class="sub">Interactive exhibition simulators for satellite navigation (GNSS) and low Earth orbit (LEO) satellite broadband</p>
-  <div class="thesis">&ldquo;Storms did not slow broadband, yet even on a calm day it cannot carry precise time&mdash;leaving GNSS as the shared weak point.&rdquo;</div>
+  <h1>Space Weather Interactive Simulators</h1>
+  <p class="sub">Explore how solar storms affect GPS &amp; Satellite Navigation (GNSS) and Low-Earth Satellite Internet (LEO) &mdash; built from real measurements.</p>
+  <div class="thesis">&ldquo;Storms did not slow satellite internet, yet even on a calm day it cannot carry precise time &mdash; leaving GPS as the shared weak point.&rdquo;</div>
+  <p class="howto">Tap any simulator below to try it. Works on phones, tablets, laptops, and 100% offline.</p>
 </header>
 <main id="menu">
-  <a class="demo" href="1_Cascade_Chain.html">
-    <div class="n"><span class="num">1</span>Cascade Chain</div>
-    <div class="d">Watch one solar flare or geomagnetic storm spread across GNSS, LEO satellite broadband, 5G/4G masts, precision farming, aviation, and rural sites.</div>
-    <div class="tags"><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
-  </a>
-  <a class="demo" href="2_Warning_Clock.html">
-    <div class="n"><span class="num">2</span>Warning Clock</div>
-    <div class="d">Compare zero-warning solar flares against 1&ndash;3 day CMEs across real storms including 10 Oct 2026 G3, 22&ndash;24 Dec 2026 G2, and Halloween 2003.</div>
-    <div class="tags"><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
-  </a>
-  <a class="demo" href="3_Sky_View.html">
-    <div class="n"><span class="num">3</span>Satellite Sky View</div>
-    <div class="d">Replay real 5-minute GPS sky plots from Troms&oslash;, Morpeth (Belfast twin), and Brussels to see which satellites are disturbed overhead.</div>
-    <div class="tags"><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
-  </a>
-  <a class="demo" href="4_Drone_Fleet.html">
-    <div class="n"><span class="num">4</span>Common-Mode Drone Fleet</div>
-    <div class="d">Compare shared-cause space weather errors against unrelated faults using real post-processed RTK reference-station data.</div>
-    <div class="tags"><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
-  </a>
-  <a class="demo" href="5_Timing_Holdover.html">
-    <div class="n"><span class="num">5</span>Timing Holdover</div>
-    <div class="d">Explore how long 5G/4G TDD phone masts (&plusmn;1.5 &micro;s) and trading systems (100 &micro;s) hold time on internal clocks during extreme multi-day GNSS outages.</div>
-    <div class="tags"><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
-  </a>
-  <a class="demo new" href="6_Three_Path_Timing.html">
-    <div class="n"><span class="num">6</span>Three-Path Timing &amp; Holdover</div>
-    <div class="d">Compare our 96.6-hour quiet-weather Fibre (0.585 ms) and LEO Ethernet/Wi-Fi (4.213 / 4.248 ms) NTP data against ITU-T G.8271 (&plusmn;1.5 &micro;s) with log/linear toggle.</div>
-    <div class="tags"><span class="tg tn">NEW</span><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
-  </a>
-  <a class="demo new" href="7_Latitude_Explorer.html">
-    <div class="n"><span class="num">7</span>Multi-Latitude Storm Explorer</div>
-    <div class="d">Slide Kp from 1 to 9+ across our 17-station, 8-storm IGS network (Troms&oslash; to London), Morpeth Kp50 = 7.66 [7.36&ndash;8.02], and Bogot&aacute;&rsquo;s post-sunset plasma bubbles.</div>
-    <div class="tags"><span class="tg tn">NEW</span><span class="tg tm">MEASURED DATA</span><span class="tg ti">INTERACTIVE</span><span class="tg to">OFFLINE-READY</span></div>
-  </a>
+  <article class="card featured">
+    <div>
+      <div class="card-top">
+        <div class="title-row"><span class="num">1</span><h2>Domino Effect of a Solar Storm</h2></div>
+        <span class="bg b-start">★ START HERE</span>
+      </div>
+      <p class="hook" style="margin-top:10px">Trigger a solar flare or geomagnetic storm and watch how one event ripples through GPS, satellite internet, 5G phone masts, farms, and aviation.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="badges"><span class="bg b-real">REAL DATA</span><span class="bg b-off">OFFLINE-READY</span></div>
+      <a class="open" href="1_Cascade_Chain.html">Open Simulator &rarr;</a>
+    </div>
+  </article>
+
+  <article class="card">
+    <div>
+      <div class="card-top">
+        <div class="title-row"><span class="num">2</span><h2>Solar Storm Warning Clock</h2></div>
+      </div>
+      <p class="hook" style="margin-top:10px">How much warning do we get before space weather hits Earth? Compare instant solar flares against 1&ndash;3 day solar clouds using real storms.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="badges"><span class="bg b-real">REAL EVENTS</span><span class="bg b-off">OFFLINE-READY</span></div>
+      <a class="open" href="2_Warning_Clock.html">Open Simulator &rarr;</a>
+    </div>
+  </article>
+
+  <article class="card">
+    <div>
+      <div class="card-top">
+        <div class="title-row"><span class="num">3</span><h2>GPS Satellites Overhead</h2></div>
+      </div>
+      <p class="hook" style="margin-top:10px">Watch real GPS satellites cross the sky above Northern Europe and see which signals get scrambled by a rough upper atmosphere.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="badges"><span class="bg b-real">REAL SKY DATA</span><span class="bg b-off">OFFLINE-READY</span></div>
+      <a class="open" href="3_Sky_View.html">Open Simulator &rarr;</a>
+    </div>
+  </article>
+
+  <article class="card">
+    <div>
+      <div class="card-top">
+        <div class="title-row"><span class="num">4</span><h2>Why a Shared Cause Hits Everyone</h2></div>
+      </div>
+      <p class="hook" style="margin-top:10px">Compare a fleet of drones facing unrelated glitches versus one solar storm knocking every drone off course at the exact same moment.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="badges"><span class="bg b-real">REAL GPS ERRORS</span><span class="bg b-off">OFFLINE-READY</span></div>
+      <a class="open" href="4_Drone_Fleet.html">Open Simulator &rarr;</a>
+    </div>
+  </article>
+
+  <article class="card">
+    <div>
+      <div class="card-top">
+        <div class="title-row"><span class="num">5</span><h2>Backup Clock Countdown</h2></div>
+      </div>
+      <p class="hook" style="margin-top:10px">If GPS time goes missing during an extreme multi-day storm, how long can 5G phone masts and financial trading clocks stay accurate on their own?</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="badges"><span class="bg b-real">INTERACTIVE</span><span class="bg b-off">OFFLINE-READY</span></div>
+      <a class="open" href="5_Timing_Holdover.html">Open Simulator &rarr;</a>
+    </div>
+  </article>
+
+  <article class="card newcard">
+    <div>
+      <div class="card-top">
+        <div class="title-row"><span class="num">6</span><h2>Can Satellite Internet Replace GPS Time?</h2></div>
+        <span class="bg b-new">NEW</span>
+      </div>
+      <p class="hook" style="margin-top:10px">Compare our 96.6-hour measured Fibre and Low-Earth Satellite Internet timing tests against the 5G timing limit (&plusmn;1.5 millionths of a second).</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="badges"><span class="bg b-real">96.6 h MEASURED</span><span class="bg b-off">OFFLINE-READY</span></div>
+      <a class="open" href="6_Three_Path_Timing.html">Open Simulator &rarr;</a>
+    </div>
+  </article>
+
+  <article class="card newcard">
+    <div>
+      <div class="card-top">
+        <div class="title-row"><span class="num">7</span><h2>Which Cities Get Hit by a Storm?</h2></div>
+        <span class="bg b-new">NEW</span>
+      </div>
+      <p class="hook" style="margin-top:10px">Slide the storm strength from calm to extreme across 17 stations from the Arctic to London &mdash; plus see why Bogot&aacute; near the equator behaves differently.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="badges"><span class="bg b-real">17 STATIONS &middot; 8 STORMS</span><span class="bg b-off">OFFLINE-READY</span></div>
+      <a class="open" href="7_Latitude_Explorer.html">Open Simulator &rarr;</a>
+    </div>
+  </article>
 </main>
-<footer>Works 100% offline and on GitHub Pages (relative links). Press <b>1&ndash;7</b> to launch a simulator, or use arrow keys + Enter. Press <b>F</b> for full screen.</footer>
+<footer>Works 100% offline and on mobile. Desktop shortcuts: press <b>1&ndash;7</b> to open a simulator, or <b>F</b> for full screen.</footer>
 <script>
 (function(){
- var links=[].slice.call(document.querySelectorAll('a.demo'));
+ var links=[].slice.call(document.querySelectorAll('a.open'));
  function fs(){var d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var e=d.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)f.call(e)}}
  window.addEventListener('keydown',function(ev){
   if(ev.metaKey||ev.ctrlKey||ev.altKey)return;
   var k=ev.key;
   if(k==='f'||k==='F'){ev.preventDefault();fs();return}
   if(k>='1'&&k<='7'){location.href=links[+k-1].getAttribute('href');return}
-  var i=links.indexOf(document.activeElement);
-  if(k==='ArrowDown'||k==='ArrowRight'){ev.preventDefault();links[(i+1)%links.length].focus()}
-  else if(k==='ArrowUp'||k==='ArrowLeft'){ev.preventDefault();links[(i<=0?links.length:i)-1].focus()}
  });
- links[0].focus();
 })();
 </script>
 </body></html>

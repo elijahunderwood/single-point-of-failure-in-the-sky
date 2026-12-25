@@ -1,113 +1,187 @@
-<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>How much warning do you get? Flare versus storm</title>
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Storm Warning Clock</title>
 <style>*{box-sizing:border-box}
-body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#eef2f6;color:#1b2a38}
-h1{font-size:24px;margin:10px 16px 2px}.sub{margin:0 16px 8px;color:#456;font-size:15px}
-#wrap{display:flex;gap:14px;padding:0 16px 8px;align-items:flex-start}
-.card{background:#fff;border:1px solid #bcc;border-radius:6px;padding:10px 12px;margin-bottom:10px;font-size:15px}
-label{font-weight:bold;display:block;margin-top:8px;font-size:15px}select,input[type=range]{width:100%;font-size:15px}
-select{padding:4px}
-.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.btns button,button.b{padding:8px 12px;border:2px solid #34495e;background:#fff;border-radius:6px;cursor:pointer;font-size:15px;font-weight:bold;color:#34495e}
-.btns button.on,button.b.on{background:#34495e;color:#fff}
-.big{font-size:28px;font-weight:bold}.row{display:flex;justify-content:space-between;margin:3px 0;gap:8px}
-.ok{color:#1e8449}.bad{color:#c0392b}
-.foot{margin:0 16px 10px;font-size:12.5px;color:#34495e;background:#fff;border:1px solid #bcc;border-radius:6px;padding:7px 10px;line-height:1.4}
-.tag{display:inline-block;padding:1px 6px;border-radius:4px;color:#fff;font-weight:bold;font-size:11.5px;margin-right:4px}
-.tm{background:#1e8449}.tp{background:#2471a3}.ti{background:#d68910}
-canvas{border:2px solid #34495e;border-radius:6px;background:#fff;display:block}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,Helvetica,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.45;font-size:15px}
+.page{max-width:1240px;margin:0 auto;padding:12px 14px 20px}
+#topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+#topbar a.back{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:10px;background:#fff;border:2px solid #0f172a;color:#0f172a;text-decoration:none;font-weight:700;font-size:14.5px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+#topbar a.back:hover{background:#e2e8f0}
+#hint{color:#64748b;font-size:12.5px}
+h1{font-size:clamp(20px,3vw,26px);margin:4px 0 4px;line-height:1.2;color:#0f172a}
+.sub{margin:0 0 10px;color:#475569;font-size:15px}
+.howto{background:#e0f2fe;border:1px solid #7dd3fc;border-left:5px solid #0284c7;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:14px;color:#0c4a6e}
+.howto b{color:#0369a1}
+.layout{display:flex;gap:14px;align-items:flex-start}
+.vis-col{flex:1 1 60%;min-width:0}
+.ctrl-col{flex:1 1 38%;min-width:0}
+.card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(15,23,42,.05)}
+.card h2,.card h3{margin:0 0 6px;font-size:16px;color:#0f172a}
+label{font-weight:700;display:block;margin:8px 0 4px;font-size:14.5px;color:#0f172a}
+select{width:100%;min-height:44px;padding:8px 10px;border:2px solid #94a3b8;border-radius:9px;background:#fff;font-size:15px;color:#0f172a;font-weight:600}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:10px;background:#cbd5e1;border-radius:999px;outline:none;margin:10px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:#0284c7;border:3px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.35);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#0284c7;border:3px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.35);cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+button.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 16px;border-radius:10px;border:2px solid #64748b;background:#fff;color:#0f172a;font-size:15px;font-weight:700;cursor:pointer;transition:transform .06s,filter .12s,background .12s;line-height:1.2}
+button.btn:hover{filter:brightness(.97)}
+button.btn:active{transform:translateY(1px)}
+button.btn-go{background:linear-gradient(180deg,#10b981,#059669);border-color:#047857;color:#fff;box-shadow:0 3px 10px rgba(5,150,105,.28)}
+button.btn-go:hover{filter:brightness(1.06)}
+button.btn-storm{background:linear-gradient(180deg,#f59e0b,#d97706);border-color:#b45309;color:#fff;box-shadow:0 3px 10px rgba(217,119,6,.28)}
+button.btn-storm:hover{filter:brightness(1.06)}
+button.btn-accent,button.btn.on{background:#0284c7;border-color:#0369a1;color:#fff;box-shadow:0 2px 8px rgba(2,132,199,.25)}
+button.btn-purple.on{background:#7c3aed;border-color:#6d28d9;color:#fff}
+button.btn-sm{min-height:42px;padding:7px 12px;font-size:13.5px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.p-ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.p-warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.p-bad{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.p-info{background:#e0f2fe;color:#075985;border:1px solid #7dd3fc}
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;color:#fff;font-weight:700;font-size:11px;margin-right:5px;vertical-align:1px}
+.tm{background:#059669}.tp{background:#0284c7}.ti{background:#d97706}
+.why{background:#fffbeb;border:1px solid #fde68a;border-left:5px solid #d97706;border-radius:10px;padding:10px 12px;font-size:14px;color:#451a03}
+.foot{margin-top:4px;font-size:12.5px;color:#475569;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;line-height:1.5}
+canvas,svg.diagram{width:100%;max-width:100%;height:auto;display:block;background:#fff;border:2px solid #334155;border-radius:10px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0;flex-wrap:wrap}
+.big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:#0f172a}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:#64748b;margin-top:-4px}
+.hide{display:none!important}
+@media(max-width:820px){
+  .layout{flex-direction:column}
+  .vis-col,.ctrl-col{width:100%;flex:none}
+  #hint{display:none}
+  .btns button.btn-go,.btns button.btn-storm{flex:1 1 100%}
+  .btns button.btn-sm{flex:1 1 calc(50% - 4px)}
+}
+#clk{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;color:#0284c7}
+.bar{height:20px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:6px 0}
+.bar>div{height:100%;border-radius:999px;transition:width .08s}
+.wl{font-size:14px;color:#334155}
+</style></head><body><div class="page">
+<div id="topbar"><a class="back" href="index.html">&larr; All Simulators</a><span id="hint">Arrow keys / knob scrub the clock, F for full screen</span></div>
+<h1>Solar Storm Warning Clock: Flare vs Storm</h1>
+<p class="sub">Both start from the same eruption on the Sun, yet one arrives at the speed of light and the other takes days. Distances are not to scale.</p>
+<div class="howto"><b>How to use:</b> 1. Pick a real historical or 2026 storm &rarr; 2. Tap <b>&#9654; Start Simulation</b> &rarr; 3. Watch the flare arrive in 8 minutes while the storm cloud takes hours or days.</div>
 
-.card{padding:7px 10px;margin-bottom:7px}label{margin-top:4px}h1{font-size:22px}
-#clk{font-size:34px;font-weight:bold;font-variant-numeric:tabular-nums}
-.bar{height:20px;background:#e5e8ec;border-radius:4px;overflow:hidden;margin:3px 0 2px}.bar>div{height:100%}
-.wl{font-size:14px}
-</style><style>#topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 16px 0;font:13px Arial,Helvetica,sans-serif}#topbar a{color:#2471a3;text-decoration:none;font-weight:bold;padding:2px 6px;border:1px solid #bcc;border-radius:5px;background:#fff}#topbar a:hover{background:#eaf2f8}#hint{color:#6b7c8c;font-size:12px}</style></head><body><div id="topbar"><a href="index.html">&larr; Back to menu</a><span id="hint">Arrow keys / knob to adjust, F for full screen</span></div>
-<h1>How much warning do you get? A solar flare against a geomagnetic storm</h1>
-<p class="sub">Both start with the same eruption on the Sun. Pick a real event and press Start. Distances and sizes are <b>not to scale</b>.</p>
-<div id="wrap">
-<canvas id="c" width="640" height="420"></canvas>
-<div style="width:440px">
-<div class="card">
-<label>Real event</label><select id="ev"></select>
-<div class="btns" style="margin-top:6px"><button id="go" class="b on">Start</button><button id="sp1" class="b">Slow</button><button id="sp2" class="b on">Auto speed</button></div>
-<div class="row" style="margin-top:6px;align-items:center"><span>Time since the eruption</span><span id="clk">0 min</span></div>
+<div class="layout">
+  <div class="vis-col">
+    <canvas id="c" width="640" height="420"></canvas>
+    <div class="why" style="margin-top:10px">
+      <b>Why it matters:</b> You get <b>zero warning</b> for a solar flare, <b>1&ndash;3 days</b> notice that a solar storm cloud is on its way, and only <b>15&ndash;30 minutes</b> of final warning from a spacecraft at L1 before we know how hard it will hit.
+    </div>
+  </div>
+  <div class="ctrl-col">
+    <div class="card">
+      <div class="row">
+        <span style="font-weight:700">Live Event Status</span>
+        <span id="statusPill" class="pill p-ok">Normal &mdash; Ready</span>
+      </div>
+      <label for="ev">Choose a real space-weather event</label>
+      <select id="ev"></select>
+      <div class="btns" style="margin-top:10px">
+        <button id="go" class="btn btn-go">&#9654; Start Simulation</button>
+        <button id="rst" class="btn btn-sm">&#8634; Reset</button>
+      </div>
+      <div class="btns" style="margin-top:8px">
+        <button id="sp2" class="btn btn-sm on">Auto Speed</button>
+        <button id="sp1" class="btn btn-sm">Slow Motion</button>
+      </div>
+      <div class="row" style="margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0">
+        <span style="font-weight:700">Time since eruption</span>
+        <span id="clk">0 min</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>&#9728; Solar Flare Warning</h3>
+      <div class="bar"><div style="width:0;background:#dc2626"></div></div>
+      <div class="wl"><b style="color:#dc2626">None (0 minutes).</b> Flare light arrives in ~8.3 minutes; nothing travels faster, so the first sign is its impact.</div>
+    </div>
+
+    <div class="card">
+      <h3>&#127788; Geomagnetic Storm Warning</h3>
+      <div class="wl"><b>1. Cloud spotted leaving the Sun:</b></div>
+      <div class="bar"><div id="b1" style="width:0;background:#10b981"></div></div>
+      <div class="wl" id="w1"></div>
+      <div class="wl" style="margin-top:8px"><b>2. Final strength measured at L1 spacecraft:</b></div>
+      <div class="bar"><div id="b2" style="width:0;background:#f59e0b"></div></div>
+      <div class="wl">About <b>15&ndash;30 minutes</b> before it reaches Earth.</div>
+      <div class="wl" id="note" style="margin-top:8px;padding-top:8px;border-top:1px solid #e2e8f0"></div>
+    </div>
+  </div>
 </div>
-<div class="card">
-<b>Warning you get: solar flare</b>
-<div class="bar"><div style="width:0"></div></div>
-<div class="wl"><b class="bad">None.</b> The light arrives in about 8 minutes, and nothing travels faster, so the first sign of the flare <i>is</i> its effect.</div>
+
+<div class="foot">
+  <span class="tag tm">MEASURED / PUBLISHED</span>10 Oct 2026 G3 (Kp 7.33) and 22&ndash;24 Dec 2026 G2 (Kp 5.7) logged live in Belfast; 17-station, 8-storm IGS archive (Apr 2023&ndash;Oct 2026, Morpeth Kp50 = 7.66 [7.36&ndash;8.02]). Historical arrival times from NOAA (2004), ESA (2025/2026), NASA CCMC, Kataoka et al. (2022), Knipp et al. (2018), RAEng (2013), and UK DfT (2025).
+  <span class="tag ti">ILLUSTRATIVE</span>Drawing shows constant cloud speed and ~20 min L1 transit; real solar clouds speed up or slow down.
 </div>
-<div class="card">
-<b>Warning you get: geomagnetic storm</b>
-<div class="wl" style="margin-top:3px">1. Something is coming (the cloud is seen leaving the Sun):</div>
-<div class="bar"><div id="b1" style="width:0;background:#27ae60"></div></div>
-<div class="wl" id="w1"></div>
-<div class="wl" style="margin-top:4px">2. How strong it really is (measured by a spacecraft at L1, a point between the Sun and Earth, much closer to Earth):</div>
-<div class="bar"><div id="b2" style="width:0;background:#d68910"></div></div>
-<div class="wl">About <b>15&ndash;30 minutes</b> before it hits.</div>
-<div class="wl" id="note" style="margin-top:4px;color:#34495e"></div>
 </div>
-</div></div>
-<div class="foot"><span class="tag tm">MEASURED / PUBLISHED</span>Event times are from published reports: NOAA Service Assessment (2004) for 2003; ESA monitoring pages for Nov 2025 and Jan 2026; the NASA CCMC CME Scoreboard for Mar 2015; Kataoka et al. (2022) and Fang et al. (2022) for 2022; Knipp et al. (2018) for 1972. Flare light takes about 8.3 minutes (UK Department for Transport: 8.5); a CME (coronal mass ejection) usually takes about 1&ndash;3 days (DfT 2025); spacecraft at L1 give about 15&ndash;30 minutes' final warning (Royal Academy of Engineering 2013). In my own data, 48% of G3+ storms (1996&ndash;2026) came within 3 days of an M5+ flare, against about 20% by chance.
-<span class="tag ti">ILLUSTRATIVE</span>The drawing: the cloud is shown moving at a steady speed and reaching L1 about 20 minutes before Earth; real clouds speed up or slow down. Times are UTC.</div>
 <script>
 const EV=[
- {id:'2026oct',name:'10 October 2026 (G3, Belfast ceiling)',erupt:'CME launched ~8 Oct 2026; arrived at 14:45 UTC on 10 Oct at 904 km/s (Bz = −28.9 nT)',arrive:'Peak G3 (Kp 7.33) evening of 10 Oct',T:48*60,storm:'G3 Strong (Kp 7.33, Dst = −95 nT)',note:'<b>Logged live in Belfast:</b> Morpeth 2.5% eve / 0.8% full day; Tromsø 55% eve / 28.0% full day; Belfast peak hour 18:00 UTC ROTI 0.086 → 0.207 TECU/min; LEO broadband 31.5 vs 32.0 ms (zero outages).'},
- {id:'2026dec',name:'22–24 December 2026 (G2, Belfast control)',erupt:'High-speed solar wind stream / CIR driving moderate storming',arrive:'Reached G2 (Kp 5.7) over 22–24 Dec 2026',T:36*60,storm:'G2 Moderate (Kp 5.7)',note:'<b>Live Belfast control check:</b> stayed well below Morpeth Kp50 = 7.66 (7.36–8.02), confirming moderate storms do not trigger major mid-latitude GNSS disruption.'},
- {id:'2003',name:'Halloween storm, Oct 2003 (G5)',erupt:'X17 flare at 11:10 UTC on 28 Oct 2003',arrive:'Cloud arrived 06:13 UTC on 29 Oct',T:19*60+3,storm:'G5 Extreme, lasting 27 hours',note:'A second big flare (X10) hit <b>during</b> the storm on 29 Oct; US satellite aviation guidance lost vertical guidance for 15 h.'},
- {id:'1972',name:'August 1972 (fastest known CME)',erupt:'Series of major flares, early Aug 1972',arrive:'Cloud arrived after 14.6 hours',T:Math.round(14.6*60),storm:'Extreme magnetic changes',note:'One of the fastest CME arrivals on record: barely half a day of warning.'},
- {id:'2026',name:'January 2026',erupt:'X-class flare at 18:09 UTC on 18 Jan 2026',arrive:'Cloud arrived after about 25 hours',T:25*60,storm:'Reached top of warning scales (ESA)',note:'ESA noted satellite operators could use the ~25 h lead time for protective action.'},
- {id:'2025',name:'November 2025 (G4)',erupt:'X5.1 flare at 10:04 UTC on 11 Nov 2025',arrive:'Cloud arrived 18:50 UTC on 12 Nov',T:32*60+46,storm:'G4 Severe (Tromsø 61.3%, Morpeth 8.5%)',note:'Measured in our 17-station IGS archive: Tromsø reached 61.3% disturbed windows while Morpeth reached 8.5%.'},
- {id:'2015',name:'St Patrick’s Day, Mar 2015 (G4)',erupt:'Cloud seen leaving the Sun at 01:36 UTC on 15 Mar 2015 (after a C9.1 flare)',arrive:'Arrived 04:05 UTC on 17 Mar',T:50*60+29,storm:'G4 Severe (Kp 7.67)',note:'<b>Forecast said G1 (minor); turned out G4 (severe).</b> Knowing a CME is coming is not the same as knowing its southward Bz.'},
- {id:'2022',name:'February 2022 (G1 launch loss)',erupt:'M1.1 flare at 23:32 UTC on 29 Jan 2022',arrive:'Arrived 21:37 UTC on 1 Feb',T:70*60+5,storm:'G1 Minor (Kp 5)',note:'Even a minor storm increased low-altitude thermospheric drag enough that 38 of 49 newly launched LEO broadband satellites re-entered.'}];
+ {id:'2026oct',name:'10 October 2026 (G3, Belfast ceiling)',erupt:'Solar cloud launched ~8 Oct 2026; arrived 14:45 UTC on 10 Oct at 904 km/s (Bz = −28.9 nT)',arrive:'Peak G3 (Kp 7.33) evening of 10 Oct',T:48*60,storm:'G3 Strong (Kp 7.33, Dst = −95 nT)',note:'<b>Logged live in Belfast:</b> Morpeth 2.5% evening / 0.8% full day; Tromsø 55% evening / 28.0% full day; Belfast peak hour 18:00 UTC ROTI 0.086 → 0.207 TECU/min; Low-Earth satellite internet stayed at 31.5 vs 32.0 ms (zero outages).'},
+ {id:'2026dec',name:'22–24 December 2026 (G2, Belfast control)',erupt:'High-speed solar wind stream driving moderate storming',arrive:'Reached G2 (Kp 5.7) over 22–24 Dec 2026',T:36*60,storm:'G2 Moderate (Kp 5.7)',note:'<b>Live Belfast control:</b> stayed well below Morpeth Kp50 = 7.66 (7.36–8.02), confirming moderate storms do not cause major mid-latitude GPS disruption.'},
+ {id:'2003',name:'Halloween Storm, Oct 2003 (G5 Extreme)',erupt:'X17 flare at 11:10 UTC on 28 Oct 2003',arrive:'Cloud arrived 06:13 UTC on 29 Oct',T:19*60+3,storm:'G5 Extreme, lasting 27 hours',note:'A second huge flare (X10) hit <b>during</b> the storm on 29 Oct; US satellite aviation guidance lost vertical guidance for 15 h.'},
+ {id:'1972',name:'August 1972 (Fastest recorded cloud)',erupt:'Major flares in early Aug 1972',arrive:'Cloud arrived after 14.6 hours',T:Math.round(14.6*60),storm:'Extreme magnetic changes',note:'One of the fastest solar cloud arrivals ever recorded: barely half a day of warning.'},
+ {id:'2026',name:'January 2026',erupt:'X-class flare at 18:09 UTC on 18 Jan 2026',arrive:'Cloud arrived after ~25 hours',T:25*60,storm:'Top of warning scales (ESA)',note:'Satellite operators could use the ~25 h lead time to prepare.'},
+ {id:'2025',name:'November 2025 (G4 Severe)',erupt:'X5.1 flare at 10:04 UTC on 11 Nov 2025',arrive:'Cloud arrived 18:50 UTC on 12 Nov',T:32*60+46,storm:'G4 Severe (Tromsø 61.3%, Morpeth 8.5%)',note:'Measured in our 17-station archive: Tromsø reached 61.3% disturbed windows while Morpeth reached 8.5%.'},
+ {id:'2015',name:'St Patrick’s Day, Mar 2015 (G4 Surprise)',erupt:'Cloud seen leaving Sun at 01:36 UTC on 15 Mar 2015',arrive:'Arrived 04:05 UTC on 17 Mar',T:50*60+29,storm:'G4 Severe (Kp 7.67)',note:'<b>Forecast said G1 (minor); turned out G4 (severe).</b> Seeing a cloud leave the Sun does not tell you its magnetic direction until it reaches L1.'},
+ {id:'2022',name:'February 2022 (G1 Launch Loss)',erupt:'M1.1 flare at 23:32 UTC on 29 Jan 2022',arrive:'Arrived 21:37 UTC on 1 Feb',T:70*60+5,storm:'G1 Minor (Kp 5)',note:'Even a minor storm thickened the upper atmosphere enough that 38 of 49 newly launched Low-Earth satellite internet satellites fell back to Earth.'}];
 const $=id=>document.getElementById(id);
 EV.forEach((e,i)=>{const o=document.createElement('option');o.value=i;o.textContent=e.name;$('ev').appendChild(o)});
 let ev=EV[0],t=0,run=false,auto=true;const FL=8.3,L1W=22.5;
 function fmt(m){if(m<60)return Math.floor(m)+' min';const h=Math.floor(m/60),mm=Math.floor(m%60);return h+' h '+String(mm).padStart(2,'0')+' min'}
 const cv=$('c'),g=cv.getContext('2d'),W=cv.width;
 const SX=70,EX=570;
-function sun(y){const gr=g.createRadialGradient(SX,y,5,SX,y,52);gr.addColorStop(0,'#fff3b0');gr.addColorStop(0.6,'#f5b041');gr.addColorStop(1,'rgba(245,176,65,0)');g.fillStyle=gr;g.beginPath();g.arc(SX,y,52,0,2*Math.PI);g.fill();g.fillStyle='#d6e4f0';g.font='bold 14px Arial';g.textAlign='center';g.fillText('Sun',SX,y+62)}
-function earth(y,hit,col){g.beginPath();g.arc(EX,y,24,0,2*Math.PI);g.fillStyle='#1f3a5a';g.fill();g.beginPath();g.arc(EX,y,24,Math.PI/2,1.5*Math.PI);g.fillStyle='#5dade2';g.fill();if(hit){g.lineWidth=5;g.strokeStyle=col;g.beginPath();g.arc(EX,y,30,0,2*Math.PI);g.stroke()}g.lineWidth=2;g.strokeStyle='#34495e';g.beginPath();g.arc(EX,y,24,0,2*Math.PI);g.stroke();g.fillStyle='#d6e4f0';g.font='bold 14px Arial';g.textAlign='center';g.fillText('Earth',EX,y+44)}
-function draw(){g.fillStyle='#0f1d2b';g.fillRect(0,0,W,cv.height);
- g.fillStyle='#fff';g.font='bold 16px Arial';g.textAlign='left';
- g.fillText('Solar flare: light, X-rays and radio',14,24);
- g.fillText('Geomagnetic storm: a cloud of solar plasma (CME)',14,224);
- g.fillStyle='#34495e';g.fillRect(0,198,W,2);
- const y1=110,y2=305;sun(y1);sun(y2);
- // flare beam
- const f=Math.min(1,t/FL),fx=SX+50+(EX-30-SX-50)*f;
- if(t>0){g.strokeStyle='rgba(255,236,140,0.9)';g.lineWidth=6;g.beginPath();g.moveTo(SX+50,y1);g.lineTo(fx,y1);g.stroke()}
- earth(y1,t>=FL,'#e74c3c');
- g.fillStyle='#d6e4f0';g.font='13px Arial';g.textAlign='center';
- g.fillText(t>=FL?'Hit after 8.3 min: only the sunlit (day) side':'Travels at the speed of light',(SX+EX)/2,y1-22);
- if(t>=FL){g.fillStyle='#f1948a';g.font='bold 13px Arial';g.fillText('Day side',EX-58,y1-30)}
- // CME
- const T=ev.T,L1x=EX-60;let cx;
- if(t<=T-L1W)cx=SX+55+(L1x-SX-55)*Math.max(0,t)/(T-L1W);else cx=L1x+(EX-30-L1x)*Math.min(1,(t-(T-L1W))/L1W);
- g.strokeStyle='#d6e4f0';g.setLineDash([4,4]);g.lineWidth=1;g.beginPath();g.moveTo(L1x,y2-60);g.lineTo(L1x,y2+40);g.stroke();g.setLineDash([]);
- g.fillStyle='#f5b041';g.fillRect(L1x-5,y2-66,10,8);g.fillStyle='#d6e4f0';g.font='12px Arial';g.fillText('L1 spacecraft',L1x,y2-72);
- if(t>0){const r=10+30*Math.min(1,t/T);const gr=g.createRadialGradient(cx,y2,2,cx,y2,r+10);gr.addColorStop(0,'rgba(240,130,60,0.95)');gr.addColorStop(1,'rgba(240,130,60,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,y2,r+10,0,2*Math.PI);g.fill()}
- earth(y2,t>=T,'#e74c3c');
- g.fillStyle='#d6e4f0';g.font='13px Arial';g.textAlign='center';
- const msg=t>=T?'Hit after '+fmt(T)+'. Strongest near the poles.':(t>=T-L1W?'Passing L1: strength measured now':(t>0?'Seen leaving the Sun: warning issued':'Waiting for the eruption'));
- g.fillText(msg,(SX+EX)/2,y2+58);
- g.fillStyle='#aab7c4';g.font='12px Arial';g.fillText(ev.erupt,(SX+EX)/2,y2+80);g.fillText(ev.arrive+' \u2022 '+ev.storm,(SX+EX)/2,y2+97);
- g.textAlign='left';
+function sun(y){const gr=g.createRadialGradient(SX,y,5,SX,y,52);gr.addColorStop(0,'#fff3b0');gr.addColorStop(0.6,'#f59e0b');gr.addColorStop(1,'rgba(245,158,11,0)');g.fillStyle=gr;g.beginPath();g.arc(SX,y,52,0,2*Math.PI);g.fill();g.fillStyle='#e2e8f0';g.font='bold 14px Arial';g.textAlign='center';g.fillText('Sun',SX,y+62)}
+function earth(y,hit,col){g.beginPath();g.arc(EX,y,24,0,2*Math.PI);g.fillStyle='#1e3a5f';g.fill();g.beginPath();g.arc(EX,y,24,Math.PI/2,1.5*Math.PI);g.fillStyle='#38bdf8';g.fill();if(hit){g.lineWidth=5;g.strokeStyle=col;g.beginPath();g.arc(EX,y,31,0,2*Math.PI);g.stroke()}g.lineWidth=2;g.strokeStyle='#64748b';g.beginPath();g.arc(EX,y,24,0,2*Math.PI);g.stroke();g.fillStyle='#e2e8f0';g.font='bold 14px Arial';g.textAlign='center';g.fillText('Earth',EX,y+44)}
+function draw(){
+ g.fillStyle='#0f172a';g.fillRect(0,0,W,cv.height);
+ g.fillStyle='#fff';g.font='bold 15px Arial';g.textAlign='left';
+ g.fillText('1. Solar Flare (Light & X-rays — 8.3 min, NO warning)',16,28);
+ const y1=112;sun(y1);
+ const pf=Math.min(1,t/FL);
+ if(t>0){const fx=SX+(EX-SX)*pf;g.strokeStyle='#fde047';g.lineWidth=4;g.setLineDash([8,6]);g.beginPath();g.moveTo(SX+28,y1);g.lineTo(fx,y1);g.stroke();g.setLineDash([]);
+  g.fillStyle='#fef08a';g.beginPath();g.arc(fx,y1,pf<1?9:13,0,2*Math.PI);g.fill()}
+ earth(y1,t>=FL,'#ef4444');
+ g.fillStyle=t>=FL?'#fca5a5':'#cbd5e1';g.font='bold 13px Arial';g.textAlign='center';
+ g.fillText(t>=FL?'FLARE HIT EARTH (8.3 min)':(t>0?'Travelling at speed of light...':'Waiting to start'),320,y1+58);
+
+ g.strokeStyle='#334155';g.lineWidth=1;g.beginPath();g.moveTo(16,204);g.lineTo(W-16,204);g.stroke();
+ g.fillStyle='#fff';g.font='bold 15px Arial';g.textAlign='left';
+ g.fillText('2. Solar Storm Cloud / CME ('+fmt(ev.T)+' warning)',16,232);
+ const y2=316;sun(y2);
+ const l1x=EX-68;
+ g.fillStyle='#f59e0b';g.beginPath();g.arc(l1x,y2,5,0,2*Math.PI);g.fill();
+ g.fillStyle='#fcd34d';g.font='bold 11.5px Arial';g.textAlign='center';g.fillText('L1 monitor',l1x,y2-14);
+ const pc=Math.min(1,t/ev.T);
+ if(t>0){const cx=SX+(EX-SX)*pc;const gr=g.createRadialGradient(cx,y2,4,cx,y2,36);gr.addColorStop(0,'rgba(249,115,22,0.95)');gr.addColorStop(1,'rgba(249,115,22,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,y2,36,0,2*Math.PI);g.fill()}
+ earth(y2,t>=ev.T,'#f97316');
+ g.fillStyle=t>=ev.T?'#fdba74':'#cbd5e1';g.font='bold 13px Arial';g.textAlign='center';
+ g.fillText(t>=ev.T?'STORM CLOUD HIT EARTH ('+fmt(ev.T)+')':(t>=ev.T-L1W?'L1 FINAL WARNING (~20 min left!)':(t>0?'Cloud crossing space toward Earth...':'Tap Start Simulation to watch')),320,y2+60);
 }
-function ui(){$('clk').textContent=fmt(Math.min(t,ev.T));const T=ev.T;
- $('b1').style.width=(t>0?100*Math.min(1,t/T):0)+'%';$('w1').innerHTML='About <b>'+fmt(T)+'</b> in this event (from eruption to arrival).';
- $('b2').style.width=(t>=T-L1W?100*Math.min(1,(t-(T-L1W))/L1W):0)+'%';$('note').innerHTML=ev.note;}
-$('ev').onchange=()=>{ev=EV[+$('ev').value];t=0;run=false;$('go').textContent='Start';ui();draw()};
-$('go').onclick=()=>{if(t>=ev.T)t=0;run=!run;$('go').textContent=run?'Pause':'Start'};
-$('sp1').onclick=()=>{auto=false;$('sp1').className='b on';$('sp2').className='b'};$('sp2').onclick=()=>{auto=true;$('sp2').className='b on';$('sp1').className='b'};
-let lt=performance.now();function loop(n){const dt=Math.min(0.1,(n-lt)/1000);lt=n;if(run){const rate=auto?Math.max(3,Math.min(t,ev.T-t)*0.3):1.5;t+=rate*dt;if(t>=ev.T){t=ev.T;run=false;$('go').textContent='Restart'}ui();draw()}requestAnimationFrame(loop)}
-// preview state: show the end of the default event so the screenshot is informative
+function ui(){
+ $('clk').textContent=fmt(t);
+ $('b1').style.width=(100*Math.min(1,ev.T/(72*60)))+'%';
+ $('w1').innerHTML='<b>'+fmt(ev.T)+'</b> ('+ev.erupt+'). '+ev.arrive+'.';
+ $('b2').style.width='6%';
+ $('note').innerHTML='<b>Storm strength:</b> '+ev.storm+'. '+ev.note;
+ const sp=$('statusPill');
+ if(t<=0){sp.className='pill p-ok';sp.textContent='Normal — Ready';}
+ else if(t>=ev.T){sp.className='pill p-bad';sp.textContent='Storm Arrived — '+fmt(ev.T);}
+ else if(t>=FL){sp.className='pill p-warn';sp.textContent='Warning — Flare Hit, Cloud Inbound';}
+ else{sp.className='pill p-warn';sp.textContent='Warning — Flare Travelling';}
+}
+$('ev').onchange=()=>{ev=EV[+$('ev').value];t=0;run=false;$('go').innerHTML='&#9654; Start Simulation';ui();draw()};
+$('go').onclick=()=>{if(t>=ev.T)t=0;run=!run;$('go').innerHTML=run?'&#9208; Pause':'&#9654; Start Simulation'};
+$('rst').onclick=()=>{run=false;t=0;$('go').innerHTML='&#9654; Start Simulation';ui();draw()};
+$('sp1').onclick=()=>{auto=false;$('sp1').className='btn btn-sm on';$('sp2').className='btn btn-sm'};
+$('sp2').onclick=()=>{auto=true;$('sp2').className='btn btn-sm on';$('sp1').className='btn btn-sm'};
+let lt=performance.now();
+function loop(n){const dt=Math.min(0.1,(n-lt)/1000);lt=n;if(run){const rate=auto?Math.max(3,Math.min(t,ev.T-t)*0.35):1.8;t+=rate*dt;if(t>=ev.T){t=ev.T;run=false;$('go').innerHTML='&#8634; Replay Simulation'}ui();draw()}requestAnimationFrame(loop)}
 ui();draw();requestAnimationFrame(loop);
-if(location.hash==='#end'){t=ev.T;ui();draw()}
+window.KNOB=function(dir,big){run=false;t=Math.max(0,Math.min(ev.T,t+dir*ev.T/(big?10:60)));$('go').innerHTML=(t>=ev.T?'&#8634; Replay Simulation':'&#9654; Start Simulation');ui();draw()};
 </script><script>
-window.KNOB=function(dir,big){run=false;t=Math.max(0,Math.min(ev.T,t+dir*ev.T/(big?10:60)));$('go').textContent=(t>=ev.T?'Restart':'Start');ui();draw();};
-</script>
-<script>
-/* Knob / keyboard control. A USB rotary knob normally sends arrow keys (or + / -). F = full screen. */
 (function(){
  function fs(){var d=document;
   if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
@@ -127,5 +201,4 @@ window.KNOB=function(dir,big){run=false;t=Math.max(0,Math.min(ev.T,t+dir*ev.T/(b
   ev.preventDefault();window.KNOB(dir,big);
  },true);
 })();
-</script>
-</body></html>
+</script></body></html>
